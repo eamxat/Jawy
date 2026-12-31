@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JAWY — Xatspace</title>
-
-  <!-- Google Fonts: Inter & DotGothic16 (for JAWY dot-matrix logo) -->
+  <title>JAWY — Glass Dashboard</title>
+  <!-- Google Fonts: Inter, DotGothic16 & Cormorant Garamond (elegant quote typography) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DotGothic16&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,6 +20,7 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             dot: ['DotGothic16', 'monospace'],
+            quote: ['Cormorant Garamond', 'Georgia', 'serif'],
           }
         }
       }
@@ -29,12 +29,160 @@
 
   <style>
     /* ========================================================================
-       1. GLOBAL MONOCHROME THEME & DOT-MATRIX CANVAS BACKGROUND
+       1. GLOBAL THEME SYSTEM (MONOCHROME & FC BARCELONA BLAUGRANA) + BACKDROP
        ======================================================================== */
     :root {
+      --theme-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --theme-dur: 0.85s;
+
       --bg-dark: #0d0d0d;
       --accent-white: #ffffff;
       --accent-black: #0a0a0b;
+
+      /* Dot matrix & bottom depth */
+      --dot-color: rgba(255, 255, 255, 0.14);
+
+      /* Glassmorphism tokens (Monochrome default) */
+      --glass-bg-base: rgba(28, 28, 32, 0.36);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.56),
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+
+      /* Hero portrait card */
+      --hero-bg-base: #1b1b1e;
+      --hero-shadow: 0 32px 70px rgba(0, 0, 0, 0.72);
+      --hero-rim-idle: rgba(255, 255, 255, 0.12);
+      --hero-rim-hover: rgba(255, 255, 255, 0.36);
+      --hero-inner-hover: rgba(255, 255, 255, 0.22);
+
+      /* Clock & Calendar card */
+      --time-card-bg: #e7e7eb;
+      --time-card-border: rgba(255, 255, 255, 0.86);
+      --time-card-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.58),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --clock-pill-bg: #0b0b0c;
+      --clock-pill-border: rgba(255, 255, 255, 0.12);
+      --clock-wave-a: rgba(255, 255, 255, 0.30);
+      --clock-wave-b: rgba(255, 255, 255, 0.20);
+      --clock-sec-color: rgba(255, 255, 255, 0.70);
+      --clock-ampm-color: rgba(255, 255, 255, 0.58);
+      --clock-date-color: rgba(255, 255, 255, 0.70);
+      --cal-heading-color: #171717;
+      --cal-nav-color: #262626;
+      --cal-nav-hover: rgba(0, 0, 0, 0.10);
+      --cal-weekday-color: #737373;
+      --cal-day-color: #262626;
+      --cal-day-hover: rgba(0, 0, 0, 0.10);
+      --cal-today-bg: #0b0b0c;
+      --cal-today-text: #ffffff;
+      --cal-dot-color: #0b0b0c;
+      --cal-dot-today: #ffffff;
+
+      /* Music player card */
+      --player-bg: #f5f5f7;
+      --player-border: rgba(255, 255, 255, 0.95);
+      --player-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      --player-title: #0b0b0c;
+      --player-time: rgba(0, 0, 0, 0.60);
+      --player-eq-bar: #0b0b0c;
+      --player-eq-glow: rgba(0, 0, 0, 0);
+      --player-slider-track: rgba(0, 0, 0, 0.16);
+      --player-slider-thumb: #0b0b0c;
+      --player-ctrl-color: #0b0b0c;
+      --player-ctrl-hover: rgba(0, 0, 0, 0.10);
+      --player-play-bg: #0b0b0c;
+      --player-play-icon: #ffffff;
+
+      /* Accents & Typography */
+      --zodiac-icon-color: #ffffff;
+      --zodiac-icon-glow: rgba(255, 255, 255, 0.28);
+      --quote-color: rgba(255, 255, 255, 0.76);
+      --footer-color: rgba(255, 255, 255, 0.26);
+      --footer-hover: rgba(255, 255, 255, 0.48);
+      --modal-btn-bg: #ffffff;
+      --modal-btn-text: #0b0b0c;
+    }
+
+    /* FC BARCELONA BLAUGRANA UNIVERSE (Official Palette: #004D98, #A50044, #DB0030, #EDBB00, #FFED02, #FFFFFF) */
+    html[data-theme="blaugrana"] {
+      --bg-dark: #001433;
+      --dot-color: rgba(255, 237, 2, 0.16);
+
+      /* Blaugrana Frosted Glassmorphism (#004D98 Blau + #A50044 Grana + #EDBB00/#FFED02 Gold specular) */
+      --glass-bg-base: rgba(0, 42, 92, 0.44);
+      --glass-border: rgba(237, 187, 0, 0.36);
+      --glass-shadow:
+        0 22px 48px rgba(0, 12, 34, 0.74),
+        0 0 28px rgba(0, 77, 152, 0.28),
+        inset 0 1px 1px rgba(255, 237, 2, 0.36),
+        inset 0 -1px 1px rgba(165, 0, 68, 0.36);
+
+      /* Hero portrait card (Ronaldinho) */
+      --hero-bg-base: #001e47;
+      --hero-shadow:
+        0 34px 76px rgba(0, 10, 30, 0.84),
+        0 0 48px rgba(0, 77, 152, 0.38),
+        0 0 30px rgba(165, 0, 68, 0.30);
+      --hero-rim-idle: rgba(237, 187, 0, 0.42);
+      --hero-rim-hover: rgba(255, 237, 2, 0.78);
+      --hero-inner-hover: rgba(237, 187, 0, 0.30);
+
+      /* Clock & Calendar card (Translucent Deep Blaugrana Glass + Gold Accents) */
+      --time-card-bg: rgba(0, 34, 78, 0.58);
+      --time-card-border: rgba(237, 187, 0, 0.32);
+      --time-card-shadow:
+        0 26px 54px rgba(0, 12, 34, 0.74),
+        0 0 28px rgba(0, 77, 152, 0.28),
+        inset 0 1px 1px rgba(255, 237, 2, 0.28);
+      --clock-pill-bg: rgba(0, 18, 46, 0.90);
+      --clock-pill-border: rgba(237, 187, 0, 0.36);
+      --clock-wave-a: rgba(0, 77, 152, 0.65);
+      --clock-wave-b: rgba(219, 0, 48, 0.52);
+      --clock-sec-color: #ffed02;
+      --clock-ampm-color: #edbb00;
+      --clock-date-color: rgba(255, 255, 255, 0.86);
+      --cal-heading-color: #ffffff;
+      --cal-nav-color: #ffed02;
+      --cal-nav-hover: rgba(237, 187, 0, 0.20);
+      --cal-weekday-color: #edbb00;
+      --cal-day-color: rgba(255, 255, 255, 0.92);
+      --cal-day-hover: rgba(165, 0, 68, 0.44);
+      --cal-today-bg: #edbb00;
+      --cal-today-text: #001c42;
+      --cal-dot-color: #ffed02;
+      --cal-dot-today: #001c42;
+
+      /* Music player card (Garnet & Royal Blue Frosted Glass + #EDBB00/#FFED02 Yellows) */
+      --player-bg: rgba(92, 0, 38, 0.52);
+      --player-border: rgba(237, 187, 0, 0.38);
+      --player-shadow:
+        0 26px 58px rgba(0, 10, 28, 0.78),
+        0 0 34px rgba(165, 0, 68, 0.34),
+        inset 0 1px 1px rgba(255, 237, 2, 0.34);
+      --player-title: #ffffff;
+      --player-time: rgba(255, 237, 2, 0.84);
+      --player-eq-bar: #ffed02;
+      --player-eq-glow: rgba(237, 187, 0, 0.58);
+      --player-slider-track: rgba(255, 255, 255, 0.24);
+      --player-slider-thumb: #ffed02;
+      --player-ctrl-color: rgba(255, 255, 255, 0.94);
+      --player-ctrl-hover: rgba(237, 187, 0, 0.22);
+      --player-play-bg: #edbb00;
+      --player-play-icon: #001c42;
+
+      /* Accents & Typography (Official Barça Gold & Yellow) */
+      --zodiac-icon-color: #ffed02;
+      --zodiac-icon-glow: rgba(237, 187, 0, 0.52);
+      --quote-color: rgba(255, 245, 194, 0.90);
+      --footer-color: rgba(237, 187, 0, 0.44);
+      --footer-hover: rgba(255, 237, 2, 0.82);
+      --modal-btn-bg: #edbb00;
+      --modal-btn-text: #001c42;
     }
 
     html, body {
@@ -46,11 +194,85 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--theme-dur) var(--theme-ease);
     }
 
     .dot-matrix-bg {
-      background-color: #0d0d0d;
+      background-color: var(--bg-dark);
       position: relative;
+      transition: background-color var(--theme-dur) var(--theme-ease);
+    }
+
+    /* Full-viewport Cinematic Background Image Layer */
+    .cinema-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cinema-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      filter: grayscale(100%) contrast(1.08) brightness(0.74);
+      opacity: 0;
+      transform: scale(1.03);
+      transition:
+        filter var(--theme-dur) var(--theme-ease),
+        opacity var(--theme-dur) var(--theme-ease),
+        transform 1.1s var(--theme-ease);
+      will-change: filter, opacity, transform;
+    }
+
+    html[data-theme="blaugrana"] .cinema-bg-img {
+      filter: grayscale(10%) contrast(1.10) brightness(0.84) saturate(1.16);
+      opacity: 0.78;
+      transform: scale(1.04);
+    }
+
+    /* Monochrome readability dark veil + soft vignette */
+    .cinema-overlay-mono {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(13, 13, 15, 0.34) 0%, rgba(7, 7, 9, 0.78) 68%, rgba(4, 4, 5, 0.94) 100%),
+        linear-gradient(180deg, rgba(6, 6, 8, 0.56) 0%, rgba(10, 10, 12, 0.26) 48%, rgba(5, 5, 7, 0.78) 100%);
+      opacity: 1;
+      transition: opacity var(--theme-dur) var(--theme-ease);
+    }
+
+    html[data-theme="blaugrana"] .cinema-overlay-mono {
+      opacity: 0;
+    }
+
+    /* Blaugrana atmospheric veil keeping the background image clearly visible */
+    .cinema-overlay-blaugrana {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(255, 237, 2, 0.06) 0%, rgba(0, 77, 152, 0.14) 50%, rgba(0, 16, 40, 0.56) 100%),
+        linear-gradient(
+          90deg,
+          rgba(0, 77, 152, 0.36) 0%,
+          rgba(0, 77, 152, 0.24) 16%,
+          rgba(219, 0, 48, 0.18) 26%,
+          rgba(165, 0, 68, 0.22) 34%,
+          rgba(0, 77, 152, 0.20) 50%,
+          rgba(165, 0, 68, 0.22) 66%,
+          rgba(219, 0, 48, 0.18) 74%,
+          rgba(0, 77, 152, 0.24) 84%,
+          rgba(0, 77, 152, 0.36) 100%
+        ),
+        linear-gradient(180deg, rgba(0, 20, 51, 0.32) 0%, rgba(10, 10, 34, 0.12) 48%, rgba(0, 14, 38, 0.58) 100%);
+      opacity: 0;
+      transition: opacity var(--theme-dur) var(--theme-ease);
+    }
+
+    html[data-theme="blaugrana"] .cinema-overlay-blaugrana {
+      opacity: 1;
     }
 
     /* Subtle, organic continuous drift for the background dot matrix */
@@ -77,302 +299,745 @@
       position: fixed;
       inset: -40px;
       pointer-events: none;
-      z-index: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      z-index: 1;
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
       background-size: 20px 20px;
       background-position: center center;
       animation: dotMatrixDrift 32s ease-in-out infinite;
-      will-change: transform;
+      will-change: transform, opacity;
+      transition: opacity var(--theme-dur) var(--theme-ease);
     }
 
-    /* Subtle bottom black gradient for deeper contrast */
-    .bottom-depth-gradient {
-      background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.88) 0%,
-        rgba(5, 5, 6, 0.54) 36%,
-        rgba(10, 10, 12, 0.16) 68%,
-        rgba(13, 13, 13, 0) 100%
+    /* Hide background dots completely when Blaugrana background image is active */
+    html[data-theme="blaugrana"] .dot-matrix-bg::before {
+      opacity: 0;
+    }
+
+    /* Floating Avatar Ring Theme Transition & Animated FC Barcelona Palette Ring */
+    @keyframes avatarBarcaSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes avatarBarcaPulse {
+      0%, 100% {
+        box-shadow:
+          0 12px 28px rgba(0, 12, 34, 0.75),
+          0 0 18px rgba(0, 77, 152, 0.65),
+          0 0 26px rgba(165, 0, 68, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 14px 32px rgba(0, 12, 34, 0.82),
+          0 0 22px rgba(219, 0, 48, 0.68),
+          0 0 32px rgba(0, 77, 152, 0.58);
+      }
+    }
+
+    .avatar-ring-shell {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: box-shadow var(--theme-dur) var(--theme-ease);
+    }
+
+    .avatar-ring-shell::before {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      z-index: 0;
+      background: conic-gradient(
+        from 0deg,
+        #004d98 0deg,
+        #002f6c 55deg,
+        #004d98 110deg,
+        #a50044 175deg,
+        #db0030 235deg,
+        #a50044 295deg,
+        #004d98 360deg
       );
+      opacity: 0;
+      transition: opacity var(--theme-dur) var(--theme-ease);
+      animation: avatarBarcaSpin 3.6s linear infinite;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    html[data-theme="blaugrana"] .avatar-ring-shell {
+      animation: floatSlow 5.5s ease-in-out infinite, avatarBarcaPulse 3.6s ease-in-out infinite;
+    }
+
+    html[data-theme="blaugrana"] .avatar-ring-shell::before {
+      opacity: 1;
+    }
+
+    html[data-theme="blaugrana"] #floatingAvatarImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: none;
+      mix-blend-mode: normal;
     }
 
     /* ========================================================================
-       2. iOS GLASSMORPHISM CARDS & MONOCHROME SURFACES
+       2. CARDS, iOS GLASSMORPHISM, HERO PORTRAIT & VISUAL EFFECTS
        ======================================================================== */
+    /* Subtle Bottom Depth Gradient */
+    .bottom-depth-gradient {
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.92) 0%,
+        rgba(0, 0, 0, 0.56) 42%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      transition: background var(--theme-dur) var(--theme-ease);
+    }
+
+    html[data-theme="blaugrana"] .bottom-depth-gradient {
+      background: linear-gradient(
+        to top,
+        rgba(0, 12, 34, 0.90) 0%,
+        rgba(0, 26, 66, 0.44) 45%,
+        rgba(0, 16, 40, 0) 100%
+      );
+    }
+
+    /* Slow Floating Motion for Avatar */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    /* Frosted iOS Glassmorphism Card (Signo Zodiacal, Married, Modals, Toast) */
     .ios-glass-card {
       background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(120, 120, 126, 0.12) 48%,
-        rgba(24, 24, 28, 0.34) 100%
+        145deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        var(--glass-bg-base) 52%,
+        rgba(10, 10, 14, 0.46) 100%
       );
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      backdrop-filter: blur(22px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.56),
-        inset 0 1px 1px rgba(255, 255, 255, 0.34),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      transition:
+        background var(--theme-dur) var(--theme-ease),
+        border-color var(--theme-dur) var(--theme-ease),
+        box-shadow var(--theme-dur) var(--theme-ease),
+        transform 0.3s ease;
     }
 
-    .samurai-hero-bg {
-      background: linear-gradient(
-        180deg,
-        #3a3a3c 0%,
-        #222224 55%,
-        #0f0f10 100%
-      );
-      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.72);
-    }
-
-    /* Shine Hover Inside effect on the center hero portrait */
-    .hero-shine-inside img {
-      filter: grayscale(100%) contrast(1.08);
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
-    }
-
-    .hero-shine-inside:hover img {
-      transform: scale(1.04);
-      filter: grayscale(100%) contrast(1.14) brightness(1.05);
-    }
-
-    .hero-shine-inside::after {
+    .ios-glass-card::before {
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 18;
+      border-radius: inherit;
       pointer-events: none;
       background: linear-gradient(
-        118deg,
-        rgba(255, 255, 255, 0) 24%,
-        rgba(255, 255, 255, 0.14) 44%,
-        rgba(255, 255, 255, 0.42) 50%,
-        rgba(255, 255, 255, 0.12) 56%,
-        rgba(255, 255, 255, 0) 74%
+        180deg,
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(255, 255, 255, 0.03) 34%,
+        rgba(255, 255, 255, 0) 60%
       );
-      transform: translateX(-135%) skewX(-18deg);
-      transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    .hero-shine-inside:hover::after {
-      transform: translateX(135%) skewX(-18deg);
+    html[data-theme="blaugrana"] .ios-glass-card {
+      background: linear-gradient(
+        145deg,
+        rgba(0, 77, 152, 0.38) 0%,
+        var(--glass-bg-base) 50%,
+        rgba(165, 0, 68, 0.32) 100%
+      );
+    }
+
+    html[data-theme="blaugrana"] .ios-glass-card::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 237, 2, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 36%,
+        rgba(255, 255, 255, 0) 62%
+      );
+    }
+
+    /* Center Hero Portrait Card (Ronaldinho) + Inside Hover Shine + Tap Ripple */
+    .samurai-hero-bg {
+      background-color: var(--hero-bg-base);
+      border: 1px solid var(--hero-rim-idle);
+      box-shadow: var(--hero-shadow);
+      transition:
+        background-color var(--theme-dur) var(--theme-ease),
+        border-color 0.4s ease,
+        box-shadow var(--theme-dur) var(--theme-ease),
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .samurai-hero-bg img {
+      filter: grayscale(100%) contrast(1.06);
+      transition:
+        filter var(--theme-dur) var(--theme-ease),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="blaugrana"] .samurai-hero-bg img {
+      filter: grayscale(18%) contrast(1.08) saturate(1.18);
     }
 
     .hero-shine-inside::before {
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 16;
+      border-radius: inherit;
       pointer-events: none;
-      border-radius: 34px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      z-index: 4;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
       transition: box-shadow 0.45s ease;
     }
 
-    .hero-shine-inside:hover::before {
-      box-shadow:
-        inset 0 0 36px rgba(255, 255, 255, 0.22),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-    }
-
-    /* Light Clock + Calendar Card (Monochrome White/Silver) */
-    .light-time-card {
-      background: linear-gradient(155deg, #f3f3f5 0%, #dcdce0 100%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 24px 50px rgba(0, 0, 0, 0.58),
-        inset 0 1px 1px rgba(255, 255, 255, 0.9);
-    }
-
-    /* Minimal Monochrome MP3 Player Card */
-    .vermilion-card {
-      background: linear-gradient(145deg, #ffffff 0%, #ececef 100%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-
-    /* ========================================================================
-       3. SUBTLE ANIMATIONS, STATUS PULSES & INTERACTIVE EFFECTS
-       ======================================================================== */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-    .float-slow {
-      animation: floatSlow 5.5s ease-in-out infinite;
-    }
-
-    /* Subtle continuous monochrome wave motion inside OLED clock */
-    @keyframes clockWaveSlideA {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    @keyframes clockWaveSlideB {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
-    }
-    .clock-wave-a {
-      animation: clockWaveSlideA 11s linear infinite;
-    }
-    .clock-wave-b {
-      animation: clockWaveSlideB 15s linear infinite;
-    }
-
-    /* Collapsible calendar smooth height transition */
-    .calendar-collapse {
-      display: grid;
-      grid-template-rows: 1fr;
-      opacity: 1;
-      margin-top: 8px;
-      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.25s ease,
-                  margin-top 0.34s ease;
-    }
-    .calendar-collapse.is-collapsed {
-      grid-template-rows: 0fr;
-      opacity: 0;
-      margin-top: 0;
+    .hero-shine-inside::after {
+      content: '';
+      position: absolute;
+      inset: 0;
       pointer-events: none;
-    }
-    .calendar-collapse > div {
-      overflow: hidden;
+      z-index: 5;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 255, 255, 0.24) 50%,
+        rgba(255, 255, 255, 0) 72%
+      );
+      transform: translateX(-135%) skewX(-16deg);
+      transition: transform 0.85s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    /* Online (Green) / Available-Offline (Red) blinking status dots */
-    @keyframes statusPulseGreen {
-      0%, 100% {
-        background-color: #22c55e;
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85), 0 0 10px rgba(34, 197, 94, 0.9);
+    .hero-shine-inside:hover {
+      border-color: var(--hero-rim-hover);
+    }
+
+    .hero-shine-inside:hover::before {
+      box-shadow: inset 0 0 0 1.5px var(--hero-inner-hover), inset 0 1px 16px rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-shine-inside:hover::after {
+      transform: translateX(135%) skewX(-16deg);
+    }
+
+    .hero-blaugrana-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      background: linear-gradient(
+        160deg,
+        rgba(0, 77, 152, 0.26) 0%,
+        rgba(165, 0, 68, 0.16) 52%,
+        rgba(237, 187, 0, 0.14) 100%
+      );
+      transition: opacity var(--theme-dur) var(--theme-ease);
+    }
+
+    html[data-theme="blaugrana"] .hero-blaugrana-tint {
+      opacity: 1;
+    }
+
+    @keyframes heroRippleExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.08);
+        opacity: 0.92;
       }
-      50% {
-        background-color: #4ade80;
-        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0), 0 0 16px rgba(74, 222, 128, 1);
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
       }
     }
 
-    @keyframes statusPulseRed {
-      0%, 100% {
-        background-color: #ef4444;
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 10px rgba(239, 68, 68, 0.9);
+    .hero-click-ripple {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 6;
+      animation: heroRippleExpand 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heroTapFeedback {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.986); }
+      72% { transform: scale(1.008); }
+      100% { transform: scale(1); }
+    }
+
+    .hero-tap-feedback {
+      animation: heroTapFeedback 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* JAWY Main Title Monochrome <-> Barça Gold Crossfade */
+    .jawy-brand-stack {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .jawy-brand-mono,
+    .jawy-brand-blaugrana {
+      grid-area: 1 / 1;
+      transition: opacity var(--theme-dur) var(--theme-ease);
+    }
+
+    .jawy-brand-mono {
+      opacity: 1;
+    }
+
+    .jawy-brand-blaugrana {
+      opacity: 0;
+      background: linear-gradient(
+        112deg,
+        #b88b00 0%,
+        #edbb00 24%,
+        #ffed02 48%,
+        #ffffff 64%,
+        #edbb00 84%,
+        #b88b00 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: platinumShimmer 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 2px 14px rgba(237, 187, 0, 0.42));
+    }
+
+    html[data-theme="blaugrana"] .jawy-brand-mono {
+      opacity: 0;
+    }
+
+    html[data-theme="blaugrana"] .jawy-brand-blaugrana {
+      opacity: 1;
+    }
+
+    /* Quote Smooth Continuous Fade In / Fade Out */
+    @keyframes quoteFadeCycle {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
       }
-      50% {
-        background-color: #f87171;
-        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 0 16px rgba(248, 113, 113, 1);
+      18% {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+      72% {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+      92% {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(6px);
       }
     }
 
-    .status-online {
-      animation: statusPulseGreen 1.5s ease-in-out infinite;
+    .hero-quote-fade {
+      color: var(--quote-color);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: color var(--theme-dur) var(--theme-ease);
     }
 
-    .status-available {
-      animation: statusPulseRed 1.5s ease-in-out infinite;
+    .hero-quote-fade.is-visible {
+      animation: quoteFadeCycle 7.8s ease-in-out infinite;
     }
 
-    /* Gomi profile hover: transitions from grayscale to full color + medium-large zoom */
+    /* Zodiac Symbol SVG */
+    .zodiac-symbol-svg {
+      color: var(--zodiac-icon-color);
+      filter: drop-shadow(0 0 12px var(--zodiac-icon-glow));
+      transition:
+        color var(--theme-dur) var(--theme-ease),
+        filter var(--theme-dur) var(--theme-ease);
+    }
+
+    /* Gomi Circular Profile Photo: Grayscale Idle -> Full Color + Smooth Medium-Large Zoom on Hover */
     .gomi-avatar-zoom {
       position: relative;
       z-index: 10;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.36s ease;
-      transform-origin: center center;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s ease;
+      will-change: transform;
     }
 
     .gomi-avatar-zoom img {
       filter: grayscale(100%) contrast(1.06);
-      transition: filter 0.36s ease;
+      transition: filter 0.38s ease;
     }
 
     .gomi-avatar-zoom:hover {
-      transform: scale(1.72);
+      transform: scale(2.15);
       z-index: 50;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
     }
 
     .gomi-avatar-zoom:hover img {
-      filter: grayscale(0%) contrast(1.03) saturate(1.08);
+      filter: grayscale(0%) contrast(1.04) saturate(1.08);
     }
 
-    /* Floating Heart Burst Particles */
-    @keyframes heartFloatShoot {
-      0% {
-        opacity: 1;
-        transform: translate(0, 0) scale(0.45) rotate(0deg);
+    /* Live Illuxat Online (Green) / Available (Red) Pulsing Dots */
+    @keyframes pulseOnline {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75), 0 0 8px rgba(34, 197, 94, 0.75);
       }
-      20% {
+      50% {
+        box-shadow: 0 0 0 5px rgba(34, 197, 94, 0), 0 0 12px rgba(34, 197, 94, 0.95);
+      }
+    }
+
+    @keyframes pulseAvailable {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75), 0 0 8px rgba(239, 68, 68, 0.75);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(239, 68, 68, 0), 0 0 12px rgba(239, 68, 68, 0.95);
+      }
+    }
+
+    .status-online {
+      background-color: #22c55e !important;
+      animation: pulseOnline 1.85s ease-in-out infinite;
+    }
+
+    .status-available {
+      background-color: #ef4444 !important;
+      animation: pulseAvailable 1.85s ease-in-out infinite;
+    }
+
+    /* Heart Burst Flying Particles on Gomi Card */
+    @keyframes heartBurstFly {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+      }
+      18% {
         opacity: 1;
-        transform: translate(calc(var(--hx) * 0.25), calc(var(--hy) * 0.25)) scale(1.1) rotate(var(--hrot));
+        transform: translate3d(calc(var(--hx) * 0.22), calc(var(--hy) * 0.22), 0) scale(1.12) rotate(calc(var(--hrot) * 0.35));
       }
       100% {
         opacity: 0;
-        transform: translate(var(--hx), var(--hy)) scale(0.7) rotate(calc(var(--hrot) * 1.8));
+        transform: translate3d(var(--hx), var(--hy), 0) scale(0.62) rotate(var(--hrot));
       }
     }
 
     .heart-burst-particle {
       position: fixed;
       pointer-events: none;
-      z-index: 9999;
-      animation: heartFloatShoot var(--hdur, 1150ms) cubic-bezier(0.18, 0.84, 0.36, 1) forwards;
+      z-index: 95;
       will-change: transform, opacity;
+      animation: heartBurstFly var(--hdur, 1100ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Custom sleek range slider inside player card */
-    input[type="range"].monochrome-slider {
+    /* ========================================================================
+       3. CLOCK / CALENDAR CARD, MP3 PLAYER CARD & FOOTER
+       ======================================================================== */
+    .light-time-card {
+      background: var(--time-card-bg);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--time-card-border);
+      box-shadow: var(--time-card-shadow);
+      transition:
+        background var(--theme-dur) var(--theme-ease),
+        border-color var(--theme-dur) var(--theme-ease),
+        box-shadow var(--theme-dur) var(--theme-ease);
+    }
+
+    .oled-clock-pill {
+      background: var(--clock-pill-bg);
+      border: 1px solid var(--clock-pill-border);
+      transition:
+        background var(--theme-dur) var(--theme-ease),
+        border-color var(--theme-dur) var(--theme-ease);
+    }
+
+    /* Subtle Continuous Clock Waves */
+    @keyframes clockWaveDriftA {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes clockWaveDriftB {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+
+    .clock-wave-a {
+      animation: clockWaveDriftA 14s linear infinite;
+    }
+
+    .clock-wave-b {
+      animation: clockWaveDriftB 19s linear infinite;
+    }
+
+    .clock-wave-path-a {
+      color: var(--clock-wave-a);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .clock-wave-path-b {
+      color: var(--clock-wave-b);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .clock-sec-label {
+      color: var(--clock-sec-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .clock-ampm-label {
+      color: var(--clock-ampm-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .clock-date-label {
+      color: var(--clock-date-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    /* Collapsible Calendar Smooth Accordion */
+    .calendar-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 10px;
+      transition:
+        grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        margin-top 0.38s ease;
+    }
+
+    .calendar-collapse > div {
+      overflow: hidden;
+    }
+
+    .calendar-collapse.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+    }
+
+    .cal-heading {
+      color: var(--cal-heading-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .cal-nav-btn {
+      color: var(--cal-nav-color);
+      transition:
+        color var(--theme-dur) var(--theme-ease),
+        background-color 0.2s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background-color: var(--cal-nav-hover);
+    }
+
+    .cal-weekday-row {
+      color: var(--cal-weekday-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .cal-day-normal {
+      color: var(--cal-day-color);
+      transition:
+        color var(--theme-dur) var(--theme-ease),
+        background-color 0.2s ease;
+    }
+
+    .cal-day-normal:hover {
+      background-color: var(--cal-day-hover);
+    }
+
+    .cal-day-today {
+      background-color: var(--cal-today-bg);
+      color: var(--cal-today-text);
+      font-weight: 700;
+      transition:
+        background-color var(--theme-dur) var(--theme-ease),
+        color var(--theme-dur) var(--theme-ease);
+    }
+
+    .cal-note-dot {
+      background-color: var(--cal-dot-color);
+    }
+
+    .cal-note-dot-today {
+      background-color: var(--cal-dot-today);
+    }
+
+    /* Music Player Card */
+    .vermilion-card {
+      background: var(--player-bg);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--player-border);
+      box-shadow: var(--player-shadow);
+      transition:
+        background var(--theme-dur) var(--theme-ease),
+        border-color var(--theme-dur) var(--theme-ease),
+        box-shadow var(--theme-dur) var(--theme-ease),
+        transform 0.25s ease;
+    }
+
+    .vermilion-card.player-drop-active {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 2px #ffffff, var(--player-shadow);
+    }
+
+    .eq-bar {
+      background-color: var(--player-eq-bar);
+      box-shadow: 0 0 8px var(--player-eq-glow);
+      transition:
+        height 0.09s ease-out,
+        background-color var(--theme-dur) var(--theme-ease),
+        box-shadow var(--theme-dur) var(--theme-ease);
+    }
+
+    .player-title-text {
+      color: var(--player-title);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .player-time-row {
+      color: var(--player-time);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .monochrome-slider {
       -webkit-appearance: none;
       appearance: none;
-      background: rgba(0, 0, 0, 0.16);
       height: 4px;
-      border-radius: 999px;
+      border-radius: 9999px;
+      background: var(--player-slider-track);
       outline: none;
+      transition: background var(--theme-dur) var(--theme-ease);
     }
-    input[type="range"].monochrome-slider::-webkit-slider-thumb {
+
+    .monochrome-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 11px;
       height: 11px;
-      border-radius: 999px;
-      background: #0b0b0c;
+      border-radius: 9999px;
+      background: var(--player-slider-thumb);
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background-color var(--theme-dur) var(--theme-ease);
     }
-    input[type="range"].monochrome-slider::-webkit-slider-thumb:hover {
+
+    .monochrome-slider::-webkit-slider-thumb:hover {
       transform: scale(1.22);
     }
 
-    /* Drag-over visual feedback on MP3 Player Card */
-    .player-drop-active {
-      box-shadow:
-        0 0 0 2px #ffffff,
-        0 0 0 5px rgba(255, 255, 255, 0.35),
-        0 26px 56px rgba(0, 0, 0, 0.72) !important;
-      transform: scale(1.02);
+    .monochrome-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: none;
+      border-radius: 9999px;
+      background: var(--player-slider-thumb);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background-color var(--theme-dur) var(--theme-ease);
+    }
+
+    .player-ctrl-btn {
+      color: var(--player-ctrl-color);
+      transition:
+        color var(--theme-dur) var(--theme-ease),
+        background-color 0.2s ease;
+    }
+
+    .player-ctrl-btn:hover {
+      background-color: var(--player-ctrl-hover);
+    }
+
+    .player-play-btn {
+      background-color: var(--player-play-bg);
+      color: var(--player-play-icon);
+      transition:
+        background-color var(--theme-dur) var(--theme-ease),
+        color var(--theme-dur) var(--theme-ease),
+        transform 0.2s ease;
+    }
+
+    .footer-signature-text {
+      color: var(--footer-color);
+      transition: color var(--theme-dur) var(--theme-ease);
+    }
+
+    .footer-signature-text:hover {
+      color: var(--footer-hover);
+    }
+
+    .modal-primary-btn {
+      background-color: var(--modal-btn-bg);
+      color: var(--modal-btn-text);
+      transition:
+        background-color var(--theme-dur) var(--theme-ease),
+        color var(--theme-dur) var(--theme-ease),
+        opacity 0.2s ease;
     }
 
     /* ========================================================================
        4. INTRO LANDING OVERLAY (TRANSLUCENT iOS GLASS BLUR + PLATINUM TEXT)
        ======================================================================== */
+    @keyframes platinumShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .platinum-gradient-text {
+      background: linear-gradient(
+        112deg,
+        #3a3a3d 0%,
+        #cfcfd4 22%,
+        #ffffff 46%,
+        #8a8a90 66%,
+        #ffffff 84%,
+        #48484c 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: platinumShimmer 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 2px 14px rgba(255, 255, 255, 0.20));
+    }
+
     .intro-glass-backdrop {
       background: radial-gradient(
-        circle at 50% 44%,
-        rgba(18, 18, 22, 0.10) 0%,
-        rgba(8, 8, 10, 0.28) 100%
+        circle at 50% 45%,
+        rgba(18, 18, 22, 0.22) 0%,
+        rgba(6, 6, 8, 0.48) 100%
       );
-      -webkit-backdrop-filter: blur(7px) saturate(115%);
-      backdrop-filter: blur(7px) saturate(115%);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  backdrop-filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  -webkit-backdrop-filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.7s ease;
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
+      backdrop-filter: blur(8px) saturate(125%);
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        backdrop-filter 0.7s ease;
     }
 
     .intro-glass-backdrop.intro-revealed {
       opacity: 0;
-      -webkit-backdrop-filter: blur(0px) saturate(100%);
-      backdrop-filter: blur(0px) saturate(100%);
       visibility: hidden;
       pointer-events: none;
     }
@@ -381,19 +1046,18 @@
       position: relative;
       overflow: hidden;
       background: linear-gradient(
-        150deg,
-        rgba(255, 255, 255, 0.13) 0%,
-        rgba(120, 120, 130, 0.09) 46%,
-        rgba(12, 12, 16, 0.28) 100%
+        145deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(46, 46, 52, 0.24) 48%,
+        rgba(12, 12, 15, 0.48) 100%
       );
-      -webkit-backdrop-filter: blur(16px) saturate(135%);
-      backdrop-filter: blur(16px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.56),
-        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-        inset 0 1px 1px rgba(255, 255, 255, 0.52),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+        0 30px 70px rgba(0, 0, 0, 0.68),
+        inset 0 1px 1px rgba(255, 255, 255, 0.40),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.30);
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
     }
 
@@ -403,47 +1067,65 @@
       inset: 0;
       pointer-events: none;
       background: radial-gradient(
-        circle at 50% 0%,
+        ellipse 85% 42% at 50% 0%,
         rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.04) 42%,
-        rgba(255, 255, 255, 0) 70%
+        rgba(255, 255, 255, 0) 72%
       );
-    }
-
-    .intro-id-pill {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
     .intro-glass-backdrop.intro-revealed .intro-glass-panel {
-      transform: scale(0.94) translateY(10px);
+      transform: scale(0.94) translateY(8px);
       opacity: 0;
     }
 
-    @keyframes platinumShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    /* FC Barcelona Crest on Intro with Pure White & Black Gradient Shimmer */
+    .fcb-crest-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65))
+              drop-shadow(0 0 12px rgba(255, 255, 255, 0.16));
     }
 
-    .platinum-gradient-text {
+    .fcb-crest-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(1.25) brightness(1.12);
+    }
+
+    .fcb-crest-shimmer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       background: linear-gradient(
-        115deg,
-        #9ca3af 0%,
-        #f8fafc 22%,
-        #cbd5e1 40%,
-        #ffffff 52%,
-        #94a3b8 68%,
-        #f1f5f9 86%,
-        #a1a1aa 100%
+        112deg,
+        #1e1e20 0%,
+        #d4d4d8 24%,
+        #ffffff 48%,
+        #525256 68%,
+        #ffffff 86%,
+        #222225 100%
       );
       background-size: 240% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
       animation: platinumShimmer 5.5s ease-in-out infinite;
-      filter: drop-shadow(0 2px 14px rgba(255, 255, 255, 0.18));
+      -webkit-mask-image: url('https://raw.githubusercontent.com/eamxat/Images/541dc594e70ea68f7b89389f92b29b5bbb137dc7/fcb.svg');
+      mask-image: url('https://raw.githubusercontent.com/eamxat/Images/541dc594e70ea68f7b89389f92b29b5bbb137dc7/fcb.svg');
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      mix-blend-mode: screen;
+      opacity: 0.78;
+    }
+
+    .intro-id-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .intro-enter-btn {
@@ -451,107 +1133,123 @@
       overflow: hidden;
       background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.22) 0%,
         rgba(255, 255, 255, 0.08) 100%
       );
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.42),
-        inset 0 1px 1px rgba(255, 255, 255, 0.48);
-      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .intro-enter-btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.28) 0%,
-        rgba(255, 255, 255, 0.12) 100%
-      );
-      box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.55),
-        0 0 22px rgba(255, 255, 255, 0.16),
-        inset 0 1px 1px rgba(255, 255, 255, 0.65);
-    }
-
-    .intro-enter-btn:active {
-      transform: scale(0.98);
+        0 12px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.28s ease,
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
     }
 
     .intro-enter-btn::after {
       content: '';
       position: absolute;
       inset: 0;
+      pointer-events: none;
       background: linear-gradient(
         115deg,
         rgba(255, 255, 255, 0) 25%,
-        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0.32) 50%,
         rgba(255, 255, 255, 0) 75%
       );
-      transform: translateX(-130%);
-      transition: transform 0.7s ease;
-      pointer-events: none;
+      transform: translateX(-130%) skewX(-18deg);
+      transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .intro-enter-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.56);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.55),
+        0 0 24px rgba(255, 255, 255, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6);
     }
 
     .intro-enter-btn:hover::after {
-      transform: translateX(130%);
+      transform: translateX(130%) skewX(-18deg);
+    }
+
+    .intro-enter-btn:active {
+      transform: scale(0.97);
     }
 
     /* ========================================================================
-       5. FREE DRAG & DROP INTERACTION STYLES FOR FLOATING CARDS
+       5. FREE DRAG & DROP INTERACTION STYLES
        ======================================================================== */
     [data-draggable-card] {
       cursor: grab;
       touch-action: none;
     }
 
+    #heroCenterCard[data-draggable-card] {
+      cursor: pointer;
+    }
+
     [data-draggable-card].is-dragging {
       cursor: grabbing !important;
       transition: none !important;
       animation-play-state: paused !important;
-      will-change: left, top;
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.62));
     }
 
     /* ========================================================================
-       6. GLOBAL INTERACTION & ASSET PROTECTION LAYER (UI-SAFE)
+       6. GLOBAL VISUAL & INTERACTION PROTECTION LAYER
        ======================================================================== */
     html, body, body * {
       -webkit-user-select: none;
       -moz-user-select: none;
-      -ms-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
 
-    /* Keep text input usable inside the daily notes modal without allowing copy/extract */
-    input[type="text"],
-    textarea {
+    input[type="text"], textarea {
       -webkit-user-select: text;
       -moz-user-select: text;
-      -ms-user-select: text;
       user-select: text;
     }
 
-    /* Prevent native drag/save gestures on images, SVGs, and canvas visuals */
     img, svg, canvas {
       -webkit-user-drag: none;
       user-drag: none;
-      -webkit-touch-callout: none;
     }
   </style>
 </head>
 <body class="dot-matrix-bg min-h-screen flex flex-col justify-between relative selection:bg-white selection:text-black">
 
-  <!-- Animated Monochrome Side Chevron Lines Canvas (Background Layer) -->
+  <!-- Cinematic Full-Viewport Background Image + Adaptive Theme Overlays -->
+  <div class="cinema-backdrop" aria-hidden="true">
+    <img id="cinemaBgImg"
+         src="https://xatimg.com/image/ZIPLnebm28bs"
+         referrerpolicy="no-referrer"
+         draggable="false"
+         alt=""
+         data-fallback-step="0"
+         onerror="const step = Number(this.dataset.fallbackStep || 0); if (step === 0) { this.dataset.fallbackStep = '1'; this.src = 'https://xatimg.com/image/ZIPLnebm28bs.jpg'; } else if (step === 1) { this.dataset.fallbackStep = '2'; this.src = 'https://xatimg.com/image/ZIPLnebm28bs.png'; } else { this.onerror = null; this.style.display = 'none'; }"
+         class="cinema-bg-img select-none pointer-events-none" />
+    <div class="cinema-overlay-mono"></div>
+    <div class="cinema-overlay-blaugrana"></div>
+  </div>
+
+  <!-- Animated Monochrome / Blaugrana Side Chevron Lines Canvas (Background Layer) -->
   <canvas id="sideLinesCanvas"
           aria-hidden="true"
-          class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+          class="fixed inset-0 w-full h-full pointer-events-none z-[2]"></canvas>
 
-  <!-- Subtle Bottom Black Depth Gradient (Background Layer) -->
+  <!-- Subtle Bottom Depth Gradient (Background Layer) -->
   <div aria-hidden="true"
-       class="bottom-depth-gradient fixed inset-x-0 bottom-0 h-[34vh] min-h-[180px] max-h-[340px] pointer-events-none z-[2]"></div>
+       class="bottom-depth-gradient fixed inset-x-0 bottom-0 h-[34vh] min-h-[180px] max-h-[340px] pointer-events-none z-[3]"></div>
 
   <!-- ========================================================================
        INTRO LANDING OVERLAY (Separated JAWY & (242345142) + Enhanced Glass Card)
@@ -563,6 +1261,17 @@
        class="intro-glass-backdrop fixed inset-0 z-[80] flex items-center justify-center p-5 select-none">
     <div class="intro-glass-panel w-full max-w-[344px] rounded-[34px] px-7 py-8 sm:px-9 sm:py-9 flex flex-col items-center text-center gap-5">
       <div class="relative z-10 flex flex-col items-center gap-2.5 w-full">
+        <!-- FC Barcelona Crest with Monochrome White & Black Gradient Shimmer above JAWY -->
+        <span class="fcb-crest-wrap w-[68px] h-[68px] sm:w-[78px] sm:h-[78px] mb-1.5 flex-shrink-0" aria-hidden="true">
+          <img src="https://raw.githubusercontent.com/eamxat/Images/541dc594e70ea68f7b89389f92b29b5bbb137dc7/fcb.svg"
+               referrerpolicy="no-referrer"
+               draggable="false"
+               alt="Escudo FC Barcelona"
+               onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='none';"
+               class="fcb-crest-img select-none pointer-events-none" />
+          <span class="fcb-crest-shimmer"></span>
+        </span>
+
         <h1 class="platinum-gradient-text text-[34px] sm:text-[38px] font-bold tracking-[0.14em] pl-[0.14em] leading-none">
           JAWY
         </h1>
@@ -574,7 +1283,7 @@
 
       <button id="enterSiteBtn"
               type="button"
-              class="intro-enter-btn relative z-10 mt-1 inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-full text-white font-semibold text-[13.5px] tracking-[0.06em] cursor-pointer">
+              class="intro-enter-btn relative z-10 mt-1 inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full text-white font-semibold text-[13.5px] tracking-[0.06em] cursor-pointer">
         <span>Ingresar</span>
         <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -600,9 +1309,10 @@
           <div id="floatingAvatar"
                data-draggable-card
                aria-label="Foto de perfil de JAWY"
-               class="float-slow absolute top-[74px] left-[98px] w-[58px] h-[58px] rounded-full z-30 p-[2px] bg-gradient-to-br from-white/60 to-white/10 shadow-[0_12px_28px_rgba(0,0,0,0.65)]">
-            <div class="w-full h-full rounded-full bg-black overflow-hidden relative flex items-center justify-center">
-              <img src="https://xatimg.com/image/eMNc6kbNhwmO"
+               class="avatar-ring-shell float-slow absolute top-[74px] left-[98px] w-[58px] h-[58px] rounded-full z-30 p-[2px]">
+            <div class="w-full h-full rounded-full bg-black overflow-hidden relative z-10 flex items-center justify-center">
+              <img id="floatingAvatarImg"
+                   src="https://xatimg.com/image/eMNc6kbNhwmO"
                    referrerpolicy="no-referrer"
                    alt="Foto de perfil JAWY"
                    data-fallback-step="0"
@@ -612,46 +1322,55 @@
             <!-- Live Online (Green) / Available (Red) Status Dot via Illuxat API -->
             <span id="jawyStatusDot"
                   title="Verificando estado de JAWY..."
-                  class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#0c0c0d] transition-colors duration-300"></span>
+                  class="absolute bottom-0 right-0 z-20 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#0c0c0d] transition-colors duration-300"></span>
           </div>
 
-          <!-- 2. CENTER HERO PORTRAIT CARD (Monochrome Image + Shine Hover Inside) -->
+          <!-- 2. CENTER HERO PORTRAIT CARD (Ronaldinho — Click to Toggle Blaugrana Mode) -->
           <div id="heroCenterCard"
                data-draggable-card
+               role="button"
+               tabindex="0"
+               aria-pressed="false"
+               aria-label="Ronaldinho — Activar o desactivar Modo Blaugrana FC Barcelona"
+               title="Clic en Ronaldinho para activar el Modo Blaugrana"
                class="samurai-hero-bg hero-shine-inside absolute top-[68px] left-[194px] w-[292px] h-[438px] rounded-[34px] z-10 overflow-hidden cursor-pointer">
             <img id="heroPortraitImg"
                  src="https://xatimg.com/image/3UEwJ5fuQMr0"
                  referrerpolicy="no-referrer"
-                 alt="JAWY Portrait"
+                 draggable="false"
+                 alt="Retrato principal Ronaldinho — JAWY"
                  data-fallback-step="0"
-                 onerror="const step = Number(this.dataset.fallbackStep || 0); if (step === 0) { this.dataset.fallbackStep = '1'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.jpg'; } else if (step === 1) { this.dataset.fallbackStep = '2'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.png'; } else { this.onerror = null; this.src = 'https://placehold.co/320x460/1a1a1a/ffffff?text=JAWY'; }"
-                 class="w-full h-full object-cover object-center relative z-10 select-none" />
-
-            <!-- Subtle Inner Vignette & Specular Rim -->
-            <div class="pointer-events-none absolute inset-0 z-[15] rounded-[34px] bg-gradient-to-t from-black/45 via-transparent to-white/10 ring-1 ring-inset ring-white/20"></div>
+                 onerror="const step = Number(this.dataset.fallbackStep || 0); if (step === 0) { this.dataset.fallbackStep = '1'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.jpg'; } else if (step === 1) { this.dataset.fallbackStep = '2'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.png'; } else { this.onerror = null; this.src = 'https://placehold.co/584x876/1a1a1c/ffffff?text=JAWY'; }"
+                 class="w-full h-full object-cover object-center select-none pointer-events-none" />
+            <div class="hero-blaugrana-tint" aria-hidden="true"></div>
           </div>
 
-          <!-- 2.5. JAWY DOT-MATRIX LABEL DIRECTLY BELOW MAIN HERO CARD -->
+          <!-- 2.5. JAWY LABEL (MATCHING INTRO FONT & GRADIENT) & ELEGANT QUOTE BELOW MAIN HERO CARD -->
           <div id="heroJawyBrand"
-               class="absolute top-[522px] left-[194px] w-[292px] text-center z-10 pointer-events-none select-none">
-            <span class="font-dot text-[22px] tracking-[0.34em] pl-[0.34em] text-white/85 drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
-              JAWY
+               class="absolute top-[518px] left-[194px] w-[292px] text-center z-10 pointer-events-none select-none flex flex-col items-center">
+            <span class="jawy-brand-stack font-sans text-[26px] font-bold leading-none tracking-[0.22em] pl-[0.22em]">
+              <span class="jawy-brand-mono platinum-gradient-text">JAWY</span>
+              <span class="jawy-brand-blaugrana" aria-hidden="true">JAWY</span>
             </span>
+            <p id="heroQuote"
+               class="hero-quote-fade mt-4 max-w-[292px] font-quote italic text-[14px] font-medium tracking-[0.04em] leading-[1.35] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              "De cada caída se aprende y de cada aprendizaje se crece."
+            </p>
           </div>
 
           <!-- 3. MIDDLE-LEFT iOS GLASS CARD: "SIGNO ZODIACAL" (LIBRA) -->
           <div id="glassKnowledgeCard"
                data-draggable-card
-               class="ios-glass-card absolute top-[160px] left-[32px] w-[184px] h-[184px] rounded-[28px] p-4 z-20 flex flex-col justify-between transition-transform duration-300">
+               class="ios-glass-card absolute top-[160px] left-[32px] w-[184px] h-[184px] rounded-[28px] px-4 py-3.5 z-20 flex flex-col justify-between transition-transform duration-300">
             <div class="flex items-center justify-between">
               <span class="text-white/95 font-medium text-[14px] tracking-tight">Signo Zodiacal</span>
             </div>
 
             <div class="flex items-center justify-center my-auto">
-              <!-- Pure White Libra Zodiac Symbol SVG -->
+              <!-- Libra Zodiac Symbol SVG (White -> Warm Gold in Blaugrana Mode) -->
               <svg id="glassZodiacIcon"
-                   class="w-[88px] h-[88px] text-white drop-shadow-[0_4px_14px_rgba(255,255,255,0.28)]"
-                   viewBox="0 0 64 64"
+                   class="zodiac-symbol-svg w-[72px] h-[55px]"
+                   viewBox="6 12 52 40"
                    fill="none"
                    stroke="currentColor"
                    stroke-width="3.4"
@@ -663,8 +1382,15 @@
               </svg>
             </div>
 
-            <div class="flex items-center justify-center">
-              <span class="text-white/90 text-[13px] font-medium tracking-wide">Libra</span>
+            <div class="flex flex-col items-center justify-center">
+              <span class="text-white/90 text-[13px] leading-tight font-medium tracking-wide">Libra</span>
+              <!-- Peru Flag directly below the Zodiac Sign preserving original aspect ratio -->
+              <img src="https://raw.githubusercontent.com/eamxat/Images/refs/heads/main/peruw.webp"
+                   referrerpolicy="no-referrer"
+                   draggable="false"
+                   alt="Bandera de Perú"
+                   onerror="this.style.display='none';"
+                   class="mt-1.5 h-[26px] w-auto max-w-[60px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] select-none pointer-events-none" />
             </div>
           </div>
 
@@ -682,7 +1408,7 @@
                 <div class="gomi-avatar-zoom w-full h-full rounded-full p-[1.5px] bg-gradient-to-br from-white/55 to-white/10 shadow-md cursor-pointer">
                   <div class="w-full h-full rounded-full bg-black overflow-hidden relative flex items-center justify-center">
                     <img id="gomiAvatarImg"
-                         src="https://xatimg.com/image/I4exDzgeWiGX.jpg"
+                         src="https://xatimg.com/image/0oB21A69mSll.jpg"
                          referrerpolicy="no-referrer"
                          alt="Foto de perfil Gomi"
                          onerror="this.classList.add('hidden'); document.getElementById('gomiAvatarFallback').classList.remove('hidden');"
@@ -729,7 +1455,7 @@
           <!-- 4. TOP-RIGHT LIGHT CARD: LIVE CLOCK + COLLAPSIBLE CALENDAR (No Top Header Texts) -->
           <div id="timeCalendarCard"
                data-draggable-card
-               class="light-time-card absolute top-[24px] left-[428px] w-[224px] rounded-[28px] p-3 z-20 transition-all duration-300">
+               class="light-time-card absolute top-[24px] left-[428px] w-[224px] rounded-[28px] p-3 z-20">
 
             <!-- Clickable Dark OLED Clock Pill (Toggles Calendar Collapse/Expand) -->
             <button id="toggleCalendarBtn"
@@ -737,14 +1463,14 @@
                     aria-expanded="true"
                     aria-controls="calendarCollapseWrap"
                     title="Toca para contraer o desplegar el calendario"
-                    class="w-full relative overflow-hidden rounded-[20px] bg-[#0b0b0c] px-3.5 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_18px_rgba(0,0,0,0.28)] cursor-pointer group">
+                    class="oled-clock-pill w-full relative overflow-hidden rounded-[20px] px-3.5 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_18px_rgba(0,0,0,0.28)] cursor-pointer group">
 
-              <!-- Subtle Animated Monochrome Waves Background (No Circle Behind Time) -->
-              <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
-                <svg class="clock-wave-a absolute bottom-0 left-0 w-[200%] h-9 text-white/30" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Subtle Animated Waves Background (Monochrome -> Blaugrana) -->
+              <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-35">
+                <svg class="clock-wave-a clock-wave-path-a absolute bottom-0 left-0 w-[200%] h-9" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M0,22 C50,8 100,36 150,22 C200,8 250,36 300,22 C350,8 400,36 400,22 L400,40 L0,40 Z" fill="currentColor" />
                 </svg>
-                <svg class="clock-wave-b absolute bottom-0 left-0 w-[200%] h-7 text-white/20" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+                <svg class="clock-wave-b clock-wave-path-b absolute bottom-0 left-0 w-[200%] h-7" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M0,26 C60,14 120,38 200,24 C280,10 340,36 400,26 L400,40 L0,40 Z" fill="currentColor" />
                 </svg>
               </div>
@@ -754,10 +1480,10 @@
                 <div>
                   <div class="flex items-baseline gap-1 text-white tabular-nums leading-none">
                     <span id="liveClockTime" class="text-[24px] font-bold tracking-tight">00:00</span>
-                    <span id="liveClockSeconds" class="text-[11px] font-semibold text-white/70">00</span>
-                    <span id="liveClockAmPm" class="text-[9px] font-semibold text-white/55 ml-0.5">PM</span>
+                    <span id="liveClockSeconds" class="clock-sec-label text-[11px] font-semibold">00</span>
+                    <span id="liveClockAmPm" class="clock-ampm-label text-[9px] font-semibold ml-0.5">PM</span>
                   </div>
-                  <div id="liveClockDate" class="text-[10px] text-white/70 font-medium capitalize mt-1 tracking-wide">
+                  <div id="liveClockDate" class="clock-date-label text-[10px] font-medium capitalize mt-1 tracking-wide">
                     cargando fecha...
                   </div>
                 </div>
@@ -776,22 +1502,22 @@
               <div>
                 <!-- Month Header & Navigation -->
                 <div class="flex items-center justify-between px-1 pb-1.5">
-                  <span id="calendarMonthLabel" class="text-[11px] font-semibold text-neutral-900 capitalize tracking-tight">
+                  <span id="calendarMonthLabel" class="cal-heading text-[11px] font-semibold capitalize tracking-tight">
                     Diciembre 2026
                   </span>
                   <div class="flex items-center gap-0.5">
                     <button id="prevMonthBtn" type="button" aria-label="Mes anterior"
-                            class="w-5 h-5 rounded-full hover:bg-black/10 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer">
+                            class="cal-nav-btn w-5 h-5 rounded-full flex items-center justify-center cursor-pointer">
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                       </svg>
                     </button>
                     <button id="todayMonthBtn" type="button" aria-label="Ir a hoy"
-                            class="px-1.5 h-5 rounded-full hover:bg-black/10 text-[9px] font-semibold text-neutral-700 transition-colors cursor-pointer">
+                            class="cal-nav-btn px-1.5 h-5 rounded-full text-[9px] font-semibold cursor-pointer">
                       Hoy
                     </button>
                     <button id="nextMonthBtn" type="button" aria-label="Mes siguiente"
-                            class="w-5 h-5 rounded-full hover:bg-black/10 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer">
+                            class="cal-nav-btn w-5 h-5 rounded-full flex items-center justify-center cursor-pointer">
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                       </svg>
@@ -800,7 +1526,7 @@
                 </div>
 
                 <!-- Weekday Initials -->
-                <div class="grid grid-cols-7 text-center text-[9px] font-semibold text-neutral-500 mb-0.5">
+                <div class="cal-weekday-row grid grid-cols-7 text-center text-[9px] font-semibold mb-0.5">
                   <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
                 </div>
 
@@ -810,10 +1536,10 @@
             </div>
           </div>
 
-          <!-- 5. BOTTOM-RIGHT MONOCHROME WHITE CARD: MINIMAL MP3 PLAYER + LIVE EQUALIZER -->
+          <!-- 5. BOTTOM-RIGHT CARD: MINIMAL MP3 PLAYER + LIVE EQUALIZER -->
           <div id="efficiencyCard"
                data-draggable-card
-               class="vermilion-card absolute top-[318px] left-[432px] w-[216px] h-[216px] rounded-[28px] p-4 z-30 overflow-hidden flex flex-col justify-between transition-all duration-300">
+               class="vermilion-card absolute top-[318px] left-[432px] w-[216px] h-[216px] rounded-[28px] p-4 z-30 overflow-hidden flex flex-col justify-between">
 
             <!-- Hidden File Input (still accessible via drag & drop onto the card) -->
             <input id="mp3FileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" multiple class="hidden" />
@@ -825,22 +1551,22 @@
                  aria-label="Reproducir o pausar música"
                  title="Toca para reproducir / pausar"
                  class="h-[64px] w-full flex items-end justify-center gap-[5px] px-1 pt-1 cursor-pointer">
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 10px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 16px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 24px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 34px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 46px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 54px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 44px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 32px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 22px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 14px;"></span>
-              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 10px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 10px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 16px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 24px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 34px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 46px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 54px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 44px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 32px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 22px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 14px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full" style="height: 10px;"></span>
             </div>
 
             <!-- Song Name + Progress Bar + Time Counter -->
             <div class="w-full space-y-1.5 mt-1">
-              <div id="trackTitleLabel" class="text-[12px] font-bold text-[#0b0b0c] text-center truncate tracking-tight">
+              <div id="trackTitleLabel" class="player-title-text text-[12px] font-bold text-center truncate tracking-tight">
                 Numb - Linkin Park
               </div>
 
@@ -852,7 +1578,7 @@
                      aria-label="Progreso de la canción"
                      class="monochrome-slider w-full cursor-pointer" />
 
-              <div class="flex items-center justify-between text-[10px] font-semibold text-black/60 tabular-nums leading-none">
+              <div class="player-time-row flex items-center justify-between text-[10px] font-semibold tabular-nums leading-none">
                 <span id="currentTimeLabel">0:00</span>
                 <span id="durationTimeLabel">3:07</span>
               </div>
@@ -861,14 +1587,14 @@
             <!-- Playback Controls -->
             <div class="flex items-center justify-center gap-4 pt-1">
               <button id="prevTrackBtn" type="button" aria-label="Canción anterior"
-                      class="w-8 h-8 rounded-full text-[#0b0b0c] hover:bg-black/10 flex items-center justify-center transition-colors cursor-pointer">
+                      class="player-ctrl-btn w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
                 </svg>
               </button>
 
               <button id="playPauseBtn" type="button" aria-label="Reproducir o pausar"
-                      class="w-10 h-10 rounded-full bg-[#0b0b0c] text-white hover:scale-105 active:scale-95 shadow-md flex items-center justify-center transition-transform cursor-pointer">
+                      class="player-play-btn w-10 h-10 rounded-full hover:scale-105 active:scale-95 shadow-md flex items-center justify-center cursor-pointer">
                 <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z" />
                 </svg>
@@ -878,7 +1604,7 @@
               </button>
 
               <button id="nextTrackBtn" type="button" aria-label="Siguiente canción"
-                      class="w-8 h-8 rounded-full text-[#0b0b0c] hover:bg-black/10 flex items-center justify-center transition-colors cursor-pointer">
+                      class="player-ctrl-btn w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
                 </svg>
@@ -895,7 +1621,7 @@
        FOOTER SIGNATURE: XATFRAME DESIGN © EAM96
        ======================================================================== -->
   <footer class="relative z-10 w-full max-w-[960px] mx-auto px-6 pb-4 pt-1 flex items-center justify-center">
-    <div class="text-[7px] sm:text-[7.5px] font-light tracking-[0.28em] text-white/25 hover:text-white/45 transition-colors duration-300 uppercase select-none text-center">
+    <div class="footer-signature-text text-[7px] sm:text-[7.5px] font-light tracking-[0.28em] uppercase select-none text-center">
       XATFRAME DESIGN © EAM96
     </div>
   </footer>
@@ -929,7 +1655,7 @@
                placeholder="Escribe un recordatorio..."
                class="flex-1 bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-[12px] text-white placeholder-white/40 focus:outline-none focus:border-white/50" />
         <button type="submit"
-                class="px-3.5 py-2 rounded-xl bg-white text-black font-semibold text-[12px] hover:bg-neutral-200 transition-colors cursor-pointer">
+                class="modal-primary-btn px-3.5 py-2 rounded-xl font-semibold text-[12px] hover:opacity-90 cursor-pointer">
           Guardar
         </button>
       </form>
@@ -938,10 +1664,10 @@
     </div>
   </div>
 
-  <!-- Non-blocking iOS Glass Toast Notification -->
+  <!-- Non-blocking Subtle Bottom-Right iOS Glass Toast Notification -->
   <div id="toastBanner"
        aria-live="polite"
-       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full ios-glass-card text-white text-[12px] font-medium opacity-0 pointer-events-none translate-y-2 transition-all duration-300">
+       class="fixed bottom-3.5 right-3.5 sm:bottom-4 sm:right-4 z-[90] px-3 py-1.5 rounded-full ios-glass-card text-white/80 text-[10.5px] font-normal tracking-wide opacity-0 pointer-events-none translate-y-2 transition-all duration-300">
   </div>
 
   <!-- Hidden HTML5 Audio Element for track1.mp3 & Dropped MP3 Files -->
@@ -962,10 +1688,10 @@
         if (!toastBanner) return;
         toastBanner.textContent = message;
         toastBanner.classList.remove('opacity-0', 'translate-y-2');
-        toastBanner.classList.add('opacity-100', 'translate-y-0');
+        toastBanner.classList.add('opacity-[0.82]', 'translate-y-0');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          toastBanner.classList.remove('opacity-[0.82]', 'translate-y-0');
           toastBanner.classList.add('opacity-0', 'translate-y-2');
         }, 2600);
       }
@@ -1190,10 +1916,8 @@
           const hasNotes = Array.isArray(notesMap[key]) && notesMap[key].length > 0;
 
           btn.className =
-            'relative h-6 w-6 mx-auto rounded-lg text-[10px] font-medium flex items-center justify-center transition-colors cursor-pointer ' +
-            (isToday
-              ? 'bg-[#0b0b0c] text-white font-bold shadow-sm'
-              : 'text-neutral-800 hover:bg-black/10');
+            'relative h-6 w-6 mx-auto rounded-lg text-[10px] font-medium flex items-center justify-center cursor-pointer ' +
+            (isToday ? 'cal-day-today' : 'cal-day-normal');
           btn.textContent = String(day);
           btn.title = hasNotes ? 'Ver o agregar notas' : 'Agregar nota';
 
@@ -1201,7 +1925,7 @@
             const dot = document.createElement('span');
             dot.className =
               'absolute bottom-[2px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ' +
-              (isToday ? 'bg-white' : 'bg-black');
+              (isToday ? 'cal-note-dot-today' : 'cal-note-dot');
             btn.appendChild(dot);
           }
 
@@ -1774,11 +2498,19 @@
       requestAnimationFrame(animateEqualizer);
 
       /* ----------------------------------------------------------------------
-         6. ANIMATED MONOCHROME SIDE CHEVRON LINES (Sequential Slow Flow to Cards)
+         6. ANIMATED SIDE CHEVRON LINES (Monochrome <-> Blaugrana Smooth Blend)
          ---------------------------------------------------------------------- */
       const sideCanvas = document.getElementById('sideLinesCanvas');
       const sideCtx = sideCanvas ? sideCanvas.getContext('2d') : null;
       const sideStageTarget = document.getElementById('stageScaleSizer');
+
+      // Continuous theme blend value (0 = Monochrome, 1 = FC Barcelona Blaugrana)
+      let isBlaugranaMode = false;
+      let themeBlend = 0;
+
+      function lerpChannel(a, b, t) {
+        return Math.round(a + (b - a) * t);
+      }
 
       function resizeSideCanvas() {
         if (!sideCanvas || !sideCtx) return;
@@ -1832,6 +2564,10 @@
         if (!sideCanvas || !sideCtx) return;
         const dt = Math.min(0.05, Math.max(0, (now - lastLineFrameTime) / 1000));
         lastLineFrameTime = now;
+
+        // Smoothly ease canvas palette between Monochrome (0) and Blaugrana (1)
+        const targetBlend = isBlaugranaMode ? 1 : 0;
+        themeBlend += (targetBlend - themeBlend) * Math.min(1, dt * 4.5);
 
         const w = document.documentElement.clientWidth || window.innerWidth;
         const h = document.documentElement.clientHeight || window.innerHeight;
@@ -1894,17 +2630,18 @@
           const peakAlpha = Math.min(0.88, (0.20 + edgeStrength * 0.46 + rhythmBoost * 0.24) * visibility);
 
           const coreWidth = 1.7 + edgeStrength * 2.2 + rhythmBoost * 1.1;
+          const stripeWidth = coreWidth + themeBlend * (11.5 + edgeStrength * 7.5 + rhythmBoost * 2.6);
           const chevronPull = 16 + edgeStrength * 15 + rhythmBoost * 11;
           const tipY = midY + Math.sin(ambientTime * 0.62 - easedProgress * 2.8) * (9 + rhythmBoost * 8);
 
-          // Vertical monochrome gradient spread unfolds smoothly as each line appears
-          const spread = Math.min(0.47, 0.14 + visibility * 0.28 + rhythmBoost * 0.08);
-          const topFade = Math.max(0.02, 0.5 - spread);
-          const botFade = Math.min(0.98, 0.5 + spread);
-          const midTop = Math.max(topFade + 0.04, 0.5 - spread * 0.48);
-          const midBot = Math.min(botFade - 0.04, 0.5 + spread * 0.48);
+          // Vertical monochrome / Blaugrana gradient spread unfolds smoothly as each line appears
+          const spread = Math.min(0.49, 0.14 + visibility * 0.28 + rhythmBoost * 0.08 + themeBlend * 0.07);
+          const topFade = Math.max(0.01, 0.5 - spread);
+          const botFade = Math.min(0.99, 0.5 + spread);
+          const midTop = Math.max(topFade + 0.04, 0.5 - spread * 0.52);
+          const midBot = Math.min(botFade - 0.04, 0.5 + spread * 0.52);
 
-          // Draw Left Side & Mirrored Right Side Chevron Lines flowing inward to the cards
+          // Draw Left Side & Mirrored Right Side Chevron Lines (Monochrome lines <-> Official FC Barcelona Blaugrana Stripes)
           [-1, 1].forEach((dir) => {
             const travelSpan = dir === -1 ? leftSpan : rightSpan;
             const travelX = -14 + easedProgress * (travelSpan + 14);
@@ -1912,43 +2649,113 @@
             const curveX = baseX + dir * (22 + edgeStrength * 16 + rhythmBoost * 7);
             const tipX = baseX - dir * chevronPull;
 
-            // 1) Soft outer monochrome gradient halo
+            // Alternate vertical Blau -> Grana (#004D98 -> #A50044 -> #DB0030) and Grana -> Blau stripes like FC Barcelona
+            const isGarnetTop = i % 2 === 1;
+
+            // Top stripe color: #DB0030 (219,0,48) or #004D98 (0,77,152)
+            const topBarcaR = isGarnetTop ? 219 : 0;
+            const topBarcaG = isGarnetTop ? 0 : 77;
+            const topBarcaB = isGarnetTop ? 48 : 152;
+
+            // Center stripe blend: #A50044 (165,0,68) or rich Blau-Grana transition (88,36,118)
+            const centerBarcaR = isGarnetTop ? 165 : 88;
+            const centerBarcaG = isGarnetTop ? 0 : 36;
+            const centerBarcaB = isGarnetTop ? 68 : 118;
+
+            // Bottom stripe color: #004D98 (0,77,152) or #DB0030 (219,0,48)
+            const botBarcaR = isGarnetTop ? 0 : 219;
+            const botBarcaG = isGarnetTop ? 77 : 0;
+            const botBarcaB = isGarnetTop ? 152 : 48;
+
+            const topR = lerpChannel(brightness, topBarcaR, themeBlend);
+            const topG = lerpChannel(brightness, topBarcaG, themeBlend);
+            const topB = lerpChannel(brightness, topBarcaB, themeBlend);
+
+            const midR = lerpChannel(255, centerBarcaR, themeBlend);
+            const midG = lerpChannel(255, centerBarcaG, themeBlend);
+            const midB = lerpChannel(255, centerBarcaB, themeBlend);
+
+            const botR = lerpChannel(brightness, botBarcaR, themeBlend);
+            const botG = lerpChannel(brightness, botBarcaG, themeBlend);
+            const botB = lerpChannel(brightness, botBarcaB, themeBlend);
+
+            const edgeR = lerpChannel(20, topBarcaR, themeBlend);
+            const edgeG = lerpChannel(20, topBarcaG, themeBlend);
+            const edgeB = lerpChannel(24, topBarcaB, themeBlend);
+
+            const edgeBotR = lerpChannel(20, botBarcaR, themeBlend);
+            const edgeBotG = lerpChannel(20, botBarcaG, themeBlend);
+            const edgeBotB = lerpChannel(24, botBarcaB, themeBlend);
+
+            // 1) Soft outer halo (Monochrome <-> Deep Blaugrana ambient glow)
             const glowGrad = sideCtx.createLinearGradient(0, 0, 0, h);
-            glowGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
-            glowGrad.addColorStop(topFade, 'rgba(20, 20, 24, 0)');
-            glowGrad.addColorStop(midTop, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.22).toFixed(3)})`);
-            glowGrad.addColorStop(0.5, `rgba(255, 255, 255, ${(peakAlpha * 0.32).toFixed(3)})`);
-            glowGrad.addColorStop(midBot, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.20).toFixed(3)})`);
-            glowGrad.addColorStop(botFade, 'rgba(20, 20, 24, 0)');
-            glowGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            glowGrad.addColorStop(0.0, `rgba(${edgeR}, ${edgeG}, ${edgeB}, 0)`);
+            glowGrad.addColorStop(topFade, `rgba(${edgeR}, ${edgeG}, ${edgeB}, 0)`);
+            glowGrad.addColorStop(midTop, `rgba(${topR}, ${topG}, ${topB}, ${(peakAlpha * (0.22 + themeBlend * 0.24)).toFixed(3)})`);
+            glowGrad.addColorStop(0.5, `rgba(${midR}, ${midG}, ${midB}, ${(peakAlpha * (0.32 + themeBlend * 0.20)).toFixed(3)})`);
+            glowGrad.addColorStop(midBot, `rgba(${botR}, ${botG}, ${botB}, ${(peakAlpha * (0.20 + themeBlend * 0.24)).toFixed(3)})`);
+            glowGrad.addColorStop(botFade, `rgba(${edgeBotR}, ${edgeBotG}, ${edgeBotB}, 0)`);
+            glowGrad.addColorStop(1.0, `rgba(${edgeBotR}, ${edgeBotG}, ${edgeBotB}, 0)`);
 
             sideCtx.beginPath();
             sideCtx.moveTo(baseX, -14);
             sideCtx.quadraticCurveTo(curveX, tipY * 0.5, tipX, tipY);
             sideCtx.quadraticCurveTo(curveX, tipY + (h - tipY) * 0.5, baseX, h + 14);
             sideCtx.strokeStyle = glowGrad;
-            sideCtx.lineWidth = coreWidth + 6 + rhythmBoost * 2.5;
+            sideCtx.lineWidth = stripeWidth + 7 + rhythmBoost * 2.8;
             sideCtx.lineCap = 'round';
             sideCtx.stroke();
 
-            // 2) Crisp white-to-gray-to-black gradient chevron core
+            // 2) Main Chevron Band (Monochrome core <-> Bold Official Blaugrana Franja)
             const coreGrad = sideCtx.createLinearGradient(0, 0, 0, h);
-            coreGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
-            coreGrad.addColorStop(topFade, 'rgba(0, 0, 0, 0)');
-            coreGrad.addColorStop(midTop, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.68).toFixed(3)})`);
-            coreGrad.addColorStop(0.5, `rgba(255, 255, 255, ${Math.min(0.92, peakAlpha * 1.15).toFixed(3)})`);
-            coreGrad.addColorStop(midBot, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.64).toFixed(3)})`);
-            coreGrad.addColorStop(botFade, 'rgba(0, 0, 0, 0)');
-            coreGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            coreGrad.addColorStop(0.0, `rgba(${edgeR}, ${edgeG}, ${edgeB}, 0)`);
+            coreGrad.addColorStop(topFade, `rgba(${edgeR}, ${edgeG}, ${edgeB}, 0)`);
+            coreGrad.addColorStop(midTop, `rgba(${topR}, ${topG}, ${topB}, ${Math.min(0.95, peakAlpha * (0.68 + themeBlend * 0.36)).toFixed(3)})`);
+            coreGrad.addColorStop(0.5, `rgba(${midR}, ${midG}, ${midB}, ${Math.min(0.96, peakAlpha * (1.15 - themeBlend * 0.14)).toFixed(3)})`);
+            coreGrad.addColorStop(midBot, `rgba(${botR}, ${botG}, ${botB}, ${Math.min(0.95, peakAlpha * (0.64 + themeBlend * 0.38)).toFixed(3)})`);
+            coreGrad.addColorStop(botFade, `rgba(${edgeBotR}, ${edgeBotG}, ${edgeBotB}, 0)`);
+            coreGrad.addColorStop(1.0, `rgba(${edgeBotR}, ${edgeBotG}, ${edgeBotB}, 0)`);
 
             sideCtx.beginPath();
             sideCtx.moveTo(baseX, -14);
             sideCtx.quadraticCurveTo(curveX, tipY * 0.5, tipX, tipY);
             sideCtx.quadraticCurveTo(curveX, tipY + (h - tipY) * 0.5, baseX, h + 14);
             sideCtx.strokeStyle = coreGrad;
-            sideCtx.lineWidth = coreWidth;
+            sideCtx.lineWidth = stripeWidth;
             sideCtx.lineCap = 'round';
             sideCtx.stroke();
+
+            // 3) Crisp Barça Pinstripe Accent Edges (Contrasting Crimson/Blue + subtle #EDBB00/#FFED02 glint)
+            if (themeBlend > 0.02) {
+              const borderOffset = stripeWidth * 0.52;
+              const pinAlpha = Math.min(0.92, peakAlpha * themeBlend * 0.92);
+              const pinTopR = isGarnetTop ? 0 : 219;
+              const pinTopG = isGarnetTop ? 77 : 0;
+              const pinTopB = isGarnetTop ? 152 : 48;
+              const pinBotR = isGarnetTop ? 219 : 0;
+              const pinBotG = isGarnetTop ? 0 : 77;
+              const pinBotB = isGarnetTop ? 48 : 152;
+
+              const pinGrad = sideCtx.createLinearGradient(0, 0, 0, h);
+              pinGrad.addColorStop(0.0, `rgba(${pinTopR}, ${pinTopG}, ${pinTopB}, 0)`);
+              pinGrad.addColorStop(topFade, `rgba(${pinTopR}, ${pinTopG}, ${pinTopB}, 0)`);
+              pinGrad.addColorStop(midTop, `rgba(${pinTopR}, ${pinTopG}, ${pinTopB}, ${(pinAlpha * 0.85).toFixed(3)})`);
+              pinGrad.addColorStop(0.5, `rgba(237, 187, 0, ${(pinAlpha * 0.72).toFixed(3)})`);
+              pinGrad.addColorStop(midBot, `rgba(${pinBotR}, ${pinBotG}, ${pinBotB}, ${(pinAlpha * 0.85).toFixed(3)})`);
+              pinGrad.addColorStop(botFade, `rgba(${pinBotR}, ${pinBotG}, ${pinBotB}, 0)`);
+              pinGrad.addColorStop(1.0, `rgba(${pinBotR}, ${pinBotG}, ${pinBotB}, 0)`);
+
+              [-borderOffset, borderOffset].forEach((offset) => {
+                sideCtx.beginPath();
+                sideCtx.moveTo(baseX + offset, -14);
+                sideCtx.quadraticCurveTo(curveX + offset, tipY * 0.5, tipX + offset, tipY);
+                sideCtx.quadraticCurveTo(curveX + offset, tipY + (h - tipY) * 0.5, baseX + offset, h + 14);
+                sideCtx.strokeStyle = pinGrad;
+                sideCtx.lineWidth = 1.35 + rhythmBoost * 0.45;
+                sideCtx.lineCap = 'round';
+                sideCtx.stroke();
+              });
+            }
           });
         }
 
@@ -1956,6 +2763,96 @@
       }
 
       requestAnimationFrame(drawSideChevronLines);
+
+      /* ----------------------------------------------------------------------
+         6.5. RONALDINHO INTERACTIVE BLAUGRANA MODE TOGGLE (Reversible Theme)
+         ---------------------------------------------------------------------- */
+      const heroCenterCard = document.getElementById('heroCenterCard');
+      const floatingAvatarImg = document.getElementById('floatingAvatarImg');
+      const MONO_AVATAR_SRC = 'https://xatimg.com/image/eMNc6kbNhwmO';
+      const BLAUGRANA_AVATAR_SRC = 'https://xatimg.com/image/oG0m0illHQdI.gif';
+
+      // Preload Blaugrana GIF avatar for instant smooth swap
+      const preloadBarcaAvatar = new Image();
+      preloadBarcaAvatar.referrerPolicy = 'no-referrer';
+      preloadBarcaAvatar.src = BLAUGRANA_AVATAR_SRC;
+
+      function spawnHeroThemeFeedback(cardEl, clientX, clientY, activatingBlaugrana) {
+        if (!cardEl) return;
+        const rect = cardEl.getBoundingClientRect();
+        const scale = currentStageScale || 1;
+        const localX = typeof clientX === 'number'
+          ? (clientX - rect.left) / scale
+          : cardEl.offsetWidth / 2;
+        const localY = typeof clientY === 'number'
+          ? (clientY - rect.top) / scale
+          : cardEl.offsetHeight / 2;
+
+        const ripple = document.createElement('span');
+        ripple.className = 'hero-click-ripple';
+        ripple.style.left = `${localX}px`;
+        ripple.style.top = `${localY}px`;
+        ripple.style.background = activatingBlaugrana
+          ? 'radial-gradient(circle, rgba(255, 237, 2, 0.62) 0%, rgba(237, 187, 0, 0.38) 32%, rgba(219, 0, 48, 0.30) 56%, rgba(0, 77, 152, 0) 78%)'
+          : 'radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(200, 200, 210, 0.22) 45%, rgba(255, 255, 255, 0) 74%)';
+        cardEl.appendChild(ripple);
+
+        cardEl.classList.remove('hero-tap-feedback');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('hero-tap-feedback');
+
+        setTimeout(() => {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+          cardEl.classList.remove('hero-tap-feedback');
+        }, 880);
+      }
+
+      function toggleBlaugranaTheme(clickEvent) {
+        isBlaugranaMode = !isBlaugranaMode;
+
+        if (isBlaugranaMode) {
+          document.documentElement.setAttribute('data-theme', 'blaugrana');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+
+        if (floatingAvatarImg) {
+          floatingAvatarImg.dataset.fallbackStep = '0';
+          floatingAvatarImg.src = isBlaugranaMode ? BLAUGRANA_AVATAR_SRC : MONO_AVATAR_SRC;
+        }
+
+        if (heroCenterCard) {
+          heroCenterCard.setAttribute('aria-pressed', String(isBlaugranaMode));
+          heroCenterCard.title = isBlaugranaMode
+            ? 'Clic en Ronaldinho para volver al Modo Monocromático'
+            : 'Clic en Ronaldinho para activar el Modo Blaugrana';
+          const cx = clickEvent && typeof clickEvent.clientX === 'number' && clickEvent.clientX > 0
+            ? clickEvent.clientX
+            : undefined;
+          const cy = clickEvent && typeof clickEvent.clientY === 'number' && clickEvent.clientY > 0
+            ? clickEvent.clientY
+            : undefined;
+          spawnHeroThemeFeedback(heroCenterCard, cx, cy, isBlaugranaMode);
+        }
+
+        showToast(
+          isBlaugranaMode
+            ? 'Modo Blaugrana · FC Barcelona activado'
+            : 'Modo Monocromático restaurado'
+        );
+      }
+
+      if (heroCenterCard) {
+        heroCenterCard.addEventListener('click', (e) => {
+          toggleBlaugranaTheme(e);
+        });
+        heroCenterCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleBlaugranaTheme(null);
+          }
+        });
+      }
 
       /* ----------------------------------------------------------------------
          7. UNIFORM RESPONSIVE STAGE SCALER (Identical Layout on Every Device)
@@ -2114,6 +3011,14 @@
           }, 740);
         }
 
+        // Trigger smooth fade-in for the quote below JAWY once the Main Page reveals
+        const heroQuote = document.getElementById('heroQuote');
+        if (heroQuote) {
+          requestAnimationFrame(() => {
+            heroQuote.classList.add('is-visible');
+          });
+        }
+
         // Automatically play track1.mp3 (or fallback synth in preview) on user gesture
         playCurrentTrack();
       }
@@ -2176,7 +3081,7 @@
         }, { capture: true });
       });
 
-      // 5. Block F12, DevTools shortcuts, View Source, Save, Print, and Copy/Cut/Select shortcuts
+      
       document.addEventListener('keydown', (e) => {
         const key = (e.key || '').toLowerCase();
         const code = e.keyCode || e.which || 0;
@@ -2189,7 +3094,7 @@
           return;
         }
 
-        // DevTools: Ctrl+Shift+I/J/C/K/M (Win/Linux) & Cmd+Option+I/J/C/U/K (macOS)
+   
         if (
           (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c', 'k', 'm'].includes(key)) ||
           (e.metaKey && e.altKey && ['i', 'j', 'c', 'u', 'k'].includes(key))
@@ -2199,14 +3104,14 @@
           return;
         }
 
-        // View Source (Ctrl/Cmd+U), Save Page (Ctrl/Cmd+S), Print (Ctrl/Cmd+P)
+      
         if (ctrlOrMeta && ['u', 's', 'p'].includes(key)) {
           e.preventDefault();
           e.stopPropagation();
           return;
         }
 
-        // Copy (Ctrl/Cmd+C), Cut (Ctrl/Cmd+X), Select All (Ctrl/Cmd+A)
+        
         if (ctrlOrMeta && ['c', 'x', 'a'].includes(key)) {
           if (key === 'a' && isEditableField(e.target)) return;
           e.preventDefault();
