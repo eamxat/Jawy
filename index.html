@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAWY — Xatspace</title>
+
+  <!-- Google Fonts: Inter & DotGothic16 (for JAWY dot-matrix logo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            dot: ['DotGothic16', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ========================================================================
+       1. GLOBAL MONOCHROME THEME & DOT-MATRIX CANVAS BACKGROUND
+       ======================================================================== */
+    :root {
+      --bg-dark: #0d0d0d;
+      --accent-white: #ffffff;
+      --accent-black: #0a0a0b;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .dot-matrix-bg {
+      background-color: #0d0d0d;
+      position: relative;
+    }
+
+    /* Subtle, organic continuous drift for the background dot matrix */
+    @keyframes dotMatrixDrift {
+      0% {
+        transform: translate3d(0px, 0px, 0);
+      }
+      25% {
+        transform: translate3d(14px, -9px, 0);
+      }
+      50% {
+        transform: translate3d(20px, 8px, 0);
+      }
+      75% {
+        transform: translate3d(6px, 14px, 0);
+      }
+      100% {
+        transform: translate3d(0px, 0px, 0);
+      }
+    }
+
+    .dot-matrix-bg::before {
+      content: '';
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: center center;
+      animation: dotMatrixDrift 32s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    /* Subtle bottom black gradient for deeper contrast */
+    .bottom-depth-gradient {
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.88) 0%,
+        rgba(5, 5, 6, 0.54) 36%,
+        rgba(10, 10, 12, 0.16) 68%,
+        rgba(13, 13, 13, 0) 100%
+      );
+    }
+
+    /* ========================================================================
+       2. iOS GLASSMORPHISM CARDS & MONOCHROME SURFACES
+       ======================================================================== */
+    .ios-glass-card {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(120, 120, 126, 0.12) 48%,
+        rgba(24, 24, 28, 0.34) 100%
+      );
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.56),
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+    }
+
+    .samurai-hero-bg {
+      background: linear-gradient(
+        180deg,
+        #3a3a3c 0%,
+        #222224 55%,
+        #0f0f10 100%
+      );
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Shine Hover Inside effect on the center hero portrait */
+    .hero-shine-inside img {
+      filter: grayscale(100%) contrast(1.08);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+    }
+
+    .hero-shine-inside:hover img {
+      transform: scale(1.04);
+      filter: grayscale(100%) contrast(1.14) brightness(1.05);
+    }
+
+    .hero-shine-inside::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 24%,
+        rgba(255, 255, 255, 0.14) 44%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0.12) 56%,
+        rgba(255, 255, 255, 0) 74%
+      );
+      transform: translateX(-135%) skewX(-18deg);
+      transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .hero-shine-inside:hover::after {
+      transform: translateX(135%) skewX(-18deg);
+    }
+
+    .hero-shine-inside::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 16;
+      pointer-events: none;
+      border-radius: 34px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition: box-shadow 0.45s ease;
+    }
+
+    .hero-shine-inside:hover::before {
+      box-shadow:
+        inset 0 0 36px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Light Clock + Calendar Card (Monochrome White/Silver) */
+    .light-time-card {
+      background: linear-gradient(155deg, #f3f3f5 0%, #dcdce0 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.58),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Minimal Monochrome MP3 Player Card */
+    .vermilion-card {
+      background: linear-gradient(145deg, #ffffff 0%, #ececef 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* ========================================================================
+       3. SUBTLE ANIMATIONS, STATUS PULSES & INTERACTIVE EFFECTS
+       ======================================================================== */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    /* Subtle continuous monochrome wave motion inside OLED clock */
+    @keyframes clockWaveSlideA {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes clockWaveSlideB {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .clock-wave-a {
+      animation: clockWaveSlideA 11s linear infinite;
+    }
+    .clock-wave-b {
+      animation: clockWaveSlideB 15s linear infinite;
+    }
+
+    /* Collapsible calendar smooth height transition */
+    .calendar-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 8px;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease,
+                  margin-top 0.34s ease;
+    }
+    .calendar-collapse.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
+    }
+    .calendar-collapse > div {
+      overflow: hidden;
+    }
+
+    /* Online (Green) / Available-Offline (Red) blinking status dots */
+    @keyframes statusPulseGreen {
+      0%, 100% {
+        background-color: #22c55e;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85), 0 0 10px rgba(34, 197, 94, 0.9);
+      }
+      50% {
+        background-color: #4ade80;
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0), 0 0 16px rgba(74, 222, 128, 1);
+      }
+    }
+
+    @keyframes statusPulseRed {
+      0%, 100% {
+        background-color: #ef4444;
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 10px rgba(239, 68, 68, 0.9);
+      }
+      50% {
+        background-color: #f87171;
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 0 16px rgba(248, 113, 113, 1);
+      }
+    }
+
+    .status-online {
+      animation: statusPulseGreen 1.5s ease-in-out infinite;
+    }
+
+    .status-available {
+      animation: statusPulseRed 1.5s ease-in-out infinite;
+    }
+
+    /* Gomi profile hover: transitions from grayscale to full color + medium-large zoom */
+    .gomi-avatar-zoom {
+      position: relative;
+      z-index: 10;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.36s ease;
+      transform-origin: center center;
+    }
+
+    .gomi-avatar-zoom img {
+      filter: grayscale(100%) contrast(1.06);
+      transition: filter 0.36s ease;
+    }
+
+    .gomi-avatar-zoom:hover {
+      transform: scale(1.72);
+      z-index: 50;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    .gomi-avatar-zoom:hover img {
+      filter: grayscale(0%) contrast(1.03) saturate(1.08);
+    }
+
+    /* Floating Heart Burst Particles */
+    @keyframes heartFloatShoot {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.45) rotate(0deg);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(calc(var(--hx) * 0.25), calc(var(--hy) * 0.25)) scale(1.1) rotate(var(--hrot));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--hx), var(--hy)) scale(0.7) rotate(calc(var(--hrot) * 1.8));
+      }
+    }
+
+    .heart-burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: heartFloatShoot var(--hdur, 1150ms) cubic-bezier(0.18, 0.84, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    /* Custom sleek range slider inside player card */
+    input[type="range"].monochrome-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(0, 0, 0, 0.16);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].monochrome-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #0b0b0c;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].monochrome-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.22);
+    }
+
+    /* Drag-over visual feedback on MP3 Player Card */
+    .player-drop-active {
+      box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 0 5px rgba(255, 255, 255, 0.35),
+        0 26px 56px rgba(0, 0, 0, 0.72) !important;
+      transform: scale(1.02);
+    }
+
+    /* ========================================================================
+       4. INTRO LANDING OVERLAY (TRANSLUCENT iOS GLASS BLUR + PLATINUM TEXT)
+       ======================================================================== */
+    .intro-glass-backdrop {
+      background: radial-gradient(
+        circle at 50% 44%,
+        rgba(18, 18, 22, 0.10) 0%,
+        rgba(8, 8, 10, 0.28) 100%
+      );
+      -webkit-backdrop-filter: blur(7px) saturate(115%);
+      backdrop-filter: blur(7px) saturate(115%);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  backdrop-filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  -webkit-backdrop-filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.7s ease;
+    }
+
+    .intro-glass-backdrop.intro-revealed {
+      opacity: 0;
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+      backdrop-filter: blur(0px) saturate(100%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-glass-panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(120, 120, 130, 0.09) 46%,
+        rgba(12, 12, 16, 0.28) 100%
+      );
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.56),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        inset 0 1px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    .intro-glass-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 0%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.04) 42%,
+        rgba(255, 255, 255, 0) 70%
+      );
+    }
+
+    .intro-id-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .intro-glass-backdrop.intro-revealed .intro-glass-panel {
+      transform: scale(0.94) translateY(10px);
+      opacity: 0;
+    }
+
+    @keyframes platinumShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .platinum-gradient-text {
+      background: linear-gradient(
+        115deg,
+        #9ca3af 0%,
+        #f8fafc 22%,
+        #cbd5e1 40%,
+        #ffffff 52%,
+        #94a3b8 68%,
+        #f1f5f9 86%,
+        #a1a1aa 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: platinumShimmer 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 2px 14px rgba(255, 255, 255, 0.18));
+    }
+
+    .intro-enter-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.48);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .intro-enter-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(255, 255, 255, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .intro-enter-btn:active {
+      transform: scale(0.98);
+    }
+
+    .intro-enter-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 25%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0) 75%
+      );
+      transform: translateX(-130%);
+      transition: transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .intro-enter-btn:hover::after {
+      transform: translateX(130%);
+    }
+
+    /* ========================================================================
+       5. FREE DRAG & DROP INTERACTION STYLES FOR FLOATING CARDS
+       ======================================================================== */
+    [data-draggable-card] {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    [data-draggable-card].is-dragging {
+      cursor: grabbing !important;
+      transition: none !important;
+      animation-play-state: paused !important;
+      will-change: left, top;
+    }
+
+    /* ========================================================================
+       6. GLOBAL INTERACTION & ASSET PROTECTION LAYER (UI-SAFE)
+       ======================================================================== */
+    html, body, body * {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Keep text input usable inside the daily notes modal without allowing copy/extract */
+    input[type="text"],
+    textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    /* Prevent native drag/save gestures on images, SVGs, and canvas visuals */
+    img, svg, canvas {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
+</head>
+<body class="dot-matrix-bg min-h-screen flex flex-col justify-between relative selection:bg-white selection:text-black">
+
+  <!-- Animated Monochrome Side Chevron Lines Canvas (Background Layer) -->
+  <canvas id="sideLinesCanvas"
+          aria-hidden="true"
+          class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle Bottom Black Depth Gradient (Background Layer) -->
+  <div aria-hidden="true"
+       class="bottom-depth-gradient fixed inset-x-0 bottom-0 h-[34vh] min-h-[180px] max-h-[340px] pointer-events-none z-[2]"></div>
+
+  <!-- ========================================================================
+       INTRO LANDING OVERLAY (Separated JAWY & (242345142) + Enhanced Glass Card)
+       ======================================================================== -->
+  <div id="introOverlay"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Jawy (242345142)"
+       class="intro-glass-backdrop fixed inset-0 z-[80] flex items-center justify-center p-5 select-none">
+    <div class="intro-glass-panel w-full max-w-[344px] rounded-[34px] px-7 py-8 sm:px-9 sm:py-9 flex flex-col items-center text-center gap-5">
+      <div class="relative z-10 flex flex-col items-center gap-2.5 w-full">
+        <h1 class="platinum-gradient-text text-[34px] sm:text-[38px] font-bold tracking-[0.14em] pl-[0.14em] leading-none">
+          JAWY
+        </h1>
+        <div class="w-12 h-[1px] bg-gradient-to-r from-transparent via-white/35 to-transparent"></div>
+        <span class="intro-id-pill inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[12px] sm:text-[13px] font-medium tracking-[0.16em] text-white/80 tabular-nums">
+          (242345142)
+        </span>
+      </div>
+
+      <button id="enterSiteBtn"
+              type="button"
+              class="intro-enter-btn relative z-10 mt-1 inline-flex items-center justify-center gap-2.5 px-9 py-3.5 rounded-full text-white font-semibold text-[13.5px] tracking-[0.06em] cursor-pointer">
+        <span>Ingresar</span>
+        <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN RESPONSIVE CONTAINER
+       ======================================================================== -->
+  <main class="relative z-10 w-full max-w-[960px] mx-auto px-3 sm:px-6 pt-4 sm:pt-8 pb-4 flex-1 flex flex-col items-center justify-center">
+    <section id="stageScaleOuter" aria-label="Composición flotante JAWY" class="w-full flex justify-center items-center overflow-visible">
+
+      <!--
+        Uniform Proportional Stage Scaler:
+        Keeps the exact 680x585 floating card layout identical on mobile, tablet, and desktop.
+      -->
+      <div id="stageScaleSizer" class="relative flex-shrink-0" style="width: 680px; height: 585px;">
+        <div id="heroStage" class="relative w-[680px] h-[585px] select-none origin-top-left">
+
+          <!-- 1. TOP-LEFT STATIC FLOATING CIRCULAR PROFILE PHOTO (JAWY) -->
+          <div id="floatingAvatar"
+               data-draggable-card
+               aria-label="Foto de perfil de JAWY"
+               class="float-slow absolute top-[74px] left-[98px] w-[58px] h-[58px] rounded-full z-30 p-[2px] bg-gradient-to-br from-white/60 to-white/10 shadow-[0_12px_28px_rgba(0,0,0,0.65)]">
+            <div class="w-full h-full rounded-full bg-black overflow-hidden relative flex items-center justify-center">
+              <img src="https://xatimg.com/image/eMNc6kbNhwmO"
+                   referrerpolicy="no-referrer"
+                   alt="Foto de perfil JAWY"
+                   data-fallback-step="0"
+                   onerror="const step = Number(this.dataset.fallbackStep || 0); if (step === 0) { this.dataset.fallbackStep = '1'; this.src = 'https://xatimg.com/image/eMNc6kbNhwmO.jpg'; } else if (step === 1) { this.dataset.fallbackStep = '2'; this.src = 'https://xatimg.com/image/eMNc6kbNhwmO.png'; } else { this.onerror = null; this.src = 'https://placehold.co/120x120/000000/ffffff?text=JAWY'; }"
+                   class="w-[82%] h-[82%] object-contain object-center grayscale contrast-125 mix-blend-lighten select-none" />
+            </div>
+            <!-- Live Online (Green) / Available (Red) Status Dot via Illuxat API -->
+            <span id="jawyStatusDot"
+                  title="Verificando estado de JAWY..."
+                  class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#0c0c0d] transition-colors duration-300"></span>
+          </div>
+
+          <!-- 2. CENTER HERO PORTRAIT CARD (Monochrome Image + Shine Hover Inside) -->
+          <div id="heroCenterCard"
+               data-draggable-card
+               class="samurai-hero-bg hero-shine-inside absolute top-[68px] left-[194px] w-[292px] h-[438px] rounded-[34px] z-10 overflow-hidden cursor-pointer">
+            <img id="heroPortraitImg"
+                 src="https://xatimg.com/image/3UEwJ5fuQMr0"
+                 referrerpolicy="no-referrer"
+                 alt="JAWY Portrait"
+                 data-fallback-step="0"
+                 onerror="const step = Number(this.dataset.fallbackStep || 0); if (step === 0) { this.dataset.fallbackStep = '1'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.jpg'; } else if (step === 1) { this.dataset.fallbackStep = '2'; this.src = 'https://xatimg.com/image/3UEwJ5fuQMr0.png'; } else { this.onerror = null; this.src = 'https://placehold.co/320x460/1a1a1a/ffffff?text=JAWY'; }"
+                 class="w-full h-full object-cover object-center relative z-10 select-none" />
+
+            <!-- Subtle Inner Vignette & Specular Rim -->
+            <div class="pointer-events-none absolute inset-0 z-[15] rounded-[34px] bg-gradient-to-t from-black/45 via-transparent to-white/10 ring-1 ring-inset ring-white/20"></div>
+          </div>
+
+          <!-- 2.5. JAWY DOT-MATRIX LABEL DIRECTLY BELOW MAIN HERO CARD -->
+          <div id="heroJawyBrand"
+               class="absolute top-[522px] left-[194px] w-[292px] text-center z-10 pointer-events-none select-none">
+            <span class="font-dot text-[22px] tracking-[0.34em] pl-[0.34em] text-white/85 drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
+              JAWY
+            </span>
+          </div>
+
+          <!-- 3. MIDDLE-LEFT iOS GLASS CARD: "SIGNO ZODIACAL" (LIBRA) -->
+          <div id="glassKnowledgeCard"
+               data-draggable-card
+               class="ios-glass-card absolute top-[160px] left-[32px] w-[184px] h-[184px] rounded-[28px] p-4 z-20 flex flex-col justify-between transition-transform duration-300">
+            <div class="flex items-center justify-between">
+              <span class="text-white/95 font-medium text-[14px] tracking-tight">Signo Zodiacal</span>
+            </div>
+
+            <div class="flex items-center justify-center my-auto">
+              <!-- Pure White Libra Zodiac Symbol SVG -->
+              <svg id="glassZodiacIcon"
+                   class="w-[88px] h-[88px] text-white drop-shadow-[0_4px_14px_rgba(255,255,255,0.28)]"
+                   viewBox="0 0 64 64"
+                   fill="none"
+                   stroke="currentColor"
+                   stroke-width="3.4"
+                   stroke-linecap="round"
+                   stroke-linejoin="round"
+                   aria-label="Signo Zodiacal Libra">
+                <path d="M10 38H22.5C20.2 35.4 19 32.1 19 28.5C19 21.6 24.8 16 32 16C39.2 16 45 21.6 45 28.5C45 32.1 43.8 35.4 41.5 38H54" />
+                <line x1="10" y1="48" x2="54" y2="48" />
+              </svg>
+            </div>
+
+            <div class="flex items-center justify-center">
+              <span class="text-white/90 text-[13px] font-medium tracking-wide">Libra</span>
+            </div>
+          </div>
+
+          <!-- 3.5. BOTTOM-LEFT iOS GLASS CARD: "MARRIED" — GOMI (2025) -->
+          <div id="marriedCard"
+               data-draggable-card
+               class="ios-glass-card absolute top-[364px] left-[32px] w-[184px] rounded-[26px] px-3.5 py-3 z-20 hover:z-40 flex flex-col gap-2.5 transition-transform duration-300">
+            <div class="flex items-center justify-between">
+              <span class="text-white/95 font-medium text-[13px] tracking-tight">Married</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="relative w-11 h-11 flex-shrink-0">
+                <!-- Circular Profile Photo (Hover: Full Color + Medium-Large Zoom) -->
+                <div class="gomi-avatar-zoom w-full h-full rounded-full p-[1.5px] bg-gradient-to-br from-white/55 to-white/10 shadow-md cursor-pointer">
+                  <div class="w-full h-full rounded-full bg-black overflow-hidden relative flex items-center justify-center">
+                    <img id="gomiAvatarImg"
+                         src="https://xatimg.com/image/I4exDzgeWiGX.jpg"
+                         referrerpolicy="no-referrer"
+                         alt="Foto de perfil Gomi"
+                         onerror="this.classList.add('hidden'); document.getElementById('gomiAvatarFallback').classList.remove('hidden');"
+                         class="w-full h-full object-cover object-center select-none" />
+                    <div id="gomiAvatarFallback"
+                         class="hidden w-full h-full flex items-center justify-center bg-gradient-to-b from-neutral-800 to-black text-white/90">
+                      <svg class="w-6 h-6 text-white/85" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Interactive Heart SVG Badge -->
+                <button id="gomiHeartBtn"
+                        type="button"
+                        aria-label="Enviar corazones a Gomi"
+                        title="Toca para disparar corazones"
+                        class="absolute -bottom-1.5 -right-1.5 w-[22px] h-[22px] rounded-full bg-black/80 border border-white/25 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer z-20">
+                  <img id="gomiHeartSvgImg"
+                       src="https://raw.githubusercontent.com/eamxat/Images/0aa045efa88d0b6c9426e050f377e0864421b928/heart.svg"
+                       alt="Corazón"
+                       onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                       class="w-3.5 h-3.5 object-contain pointer-events-none select-none" />
+                  <svg class="hidden w-3.5 h-3.5 text-white pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- User Name & Live Status directly below Gomi (2025) -->
+              <div class="min-w-0 leading-tight">
+                <div class="text-white font-semibold text-[13px] truncate">Gomi (2025)</div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span id="gomiStatusDot"
+                        title="Verificando estado de Gomi..."
+                        class="w-2.5 h-2.5 rounded-full bg-white/50 flex-shrink-0 transition-colors duration-300"></span>
+                  <span id="gomiStatusText" class="text-white/75 text-[10px] font-medium truncate">Verificando...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. TOP-RIGHT LIGHT CARD: LIVE CLOCK + COLLAPSIBLE CALENDAR (No Top Header Texts) -->
+          <div id="timeCalendarCard"
+               data-draggable-card
+               class="light-time-card absolute top-[24px] left-[428px] w-[224px] rounded-[28px] p-3 z-20 transition-all duration-300">
+
+            <!-- Clickable Dark OLED Clock Pill (Toggles Calendar Collapse/Expand) -->
+            <button id="toggleCalendarBtn"
+                    type="button"
+                    aria-expanded="true"
+                    aria-controls="calendarCollapseWrap"
+                    title="Toca para contraer o desplegar el calendario"
+                    class="w-full relative overflow-hidden rounded-[20px] bg-[#0b0b0c] px-3.5 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_18px_rgba(0,0,0,0.28)] cursor-pointer group">
+
+              <!-- Subtle Animated Monochrome Waves Background (No Circle Behind Time) -->
+              <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
+                <svg class="clock-wave-a absolute bottom-0 left-0 w-[200%] h-9 text-white/30" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0,22 C50,8 100,36 150,22 C200,8 250,36 300,22 C350,8 400,36 400,22 L400,40 L0,40 Z" fill="currentColor" />
+                </svg>
+                <svg class="clock-wave-b absolute bottom-0 left-0 w-[200%] h-7 text-white/20" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0,26 C60,14 120,38 200,24 C280,10 340,36 400,26 L400,40 L0,40 Z" fill="currentColor" />
+                </svg>
+              </div>
+
+              <!-- Live Clock Digits & Live Date -->
+              <div class="relative z-10 flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-baseline gap-1 text-white tabular-nums leading-none">
+                    <span id="liveClockTime" class="text-[24px] font-bold tracking-tight">00:00</span>
+                    <span id="liveClockSeconds" class="text-[11px] font-semibold text-white/70">00</span>
+                    <span id="liveClockAmPm" class="text-[9px] font-semibold text-white/55 ml-0.5">PM</span>
+                  </div>
+                  <div id="liveClockDate" class="text-[10px] text-white/70 font-medium capitalize mt-1 tracking-wide">
+                    cargando fecha...
+                  </div>
+                </div>
+
+                <!-- Collapse/Expand Chevron Indicator -->
+                <span class="w-6 h-6 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center text-white/80 transition-colors flex-shrink-0">
+                  <svg id="calendarChevron" class="w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+
+            <!-- Collapsible Monthly Calendar Body -->
+            <div id="calendarCollapseWrap" class="calendar-collapse">
+              <div>
+                <!-- Month Header & Navigation -->
+                <div class="flex items-center justify-between px-1 pb-1.5">
+                  <span id="calendarMonthLabel" class="text-[11px] font-semibold text-neutral-900 capitalize tracking-tight">
+                    Diciembre 2026
+                  </span>
+                  <div class="flex items-center gap-0.5">
+                    <button id="prevMonthBtn" type="button" aria-label="Mes anterior"
+                            class="w-5 h-5 rounded-full hover:bg-black/10 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                      </svg>
+                    </button>
+                    <button id="todayMonthBtn" type="button" aria-label="Ir a hoy"
+                            class="px-1.5 h-5 rounded-full hover:bg-black/10 text-[9px] font-semibold text-neutral-700 transition-colors cursor-pointer">
+                      Hoy
+                    </button>
+                    <button id="nextMonthBtn" type="button" aria-label="Mes siguiente"
+                            class="w-5 h-5 rounded-full hover:bg-black/10 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Weekday Initials -->
+                <div class="grid grid-cols-7 text-center text-[9px] font-semibold text-neutral-500 mb-0.5">
+                  <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                </div>
+
+                <!-- Interactive Days Grid -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-y-0.5 text-center"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. BOTTOM-RIGHT MONOCHROME WHITE CARD: MINIMAL MP3 PLAYER + LIVE EQUALIZER -->
+          <div id="efficiencyCard"
+               data-draggable-card
+               class="vermilion-card absolute top-[318px] left-[432px] w-[216px] h-[216px] rounded-[28px] p-4 z-30 overflow-hidden flex flex-col justify-between transition-all duration-300">
+
+            <!-- Hidden File Input (still accessible via drag & drop onto the card) -->
+            <input id="mp3FileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" multiple class="hidden" />
+
+            <!-- 11-Bar Live Audio Equalizer (Click toggles Play/Pause) -->
+            <div id="equalizerTrigger"
+                 role="button"
+                 tabindex="0"
+                 aria-label="Reproducir o pausar música"
+                 title="Toca para reproducir / pausar"
+                 class="h-[64px] w-full flex items-end justify-center gap-[5px] px-1 pt-1 cursor-pointer">
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 10px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 16px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 24px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 34px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 46px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 54px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 44px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 32px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 22px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 14px;"></span>
+              <span class="eq-bar w-[4.5px] rounded-full bg-[#0b0b0c] transition-[height] duration-75" style="height: 10px;"></span>
+            </div>
+
+            <!-- Song Name + Progress Bar + Time Counter -->
+            <div class="w-full space-y-1.5 mt-1">
+              <div id="trackTitleLabel" class="text-[12px] font-bold text-[#0b0b0c] text-center truncate tracking-tight">
+                Numb - Linkin Park
+              </div>
+
+              <input id="progressSlider"
+                     type="range"
+                     min="0"
+                     max="100"
+                     value="0"
+                     aria-label="Progreso de la canción"
+                     class="monochrome-slider w-full cursor-pointer" />
+
+              <div class="flex items-center justify-between text-[10px] font-semibold text-black/60 tabular-nums leading-none">
+                <span id="currentTimeLabel">0:00</span>
+                <span id="durationTimeLabel">3:07</span>
+              </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="flex items-center justify-center gap-4 pt-1">
+              <button id="prevTrackBtn" type="button" aria-label="Canción anterior"
+                      class="w-8 h-8 rounded-full text-[#0b0b0c] hover:bg-black/10 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+              </button>
+
+              <button id="playPauseBtn" type="button" aria-label="Reproducir o pausar"
+                      class="w-10 h-10 rounded-full bg-[#0b0b0c] text-white hover:scale-105 active:scale-95 shadow-md flex items-center justify-center transition-transform cursor-pointer">
+                <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+              </button>
+
+              <button id="nextTrackBtn" type="button" aria-label="Siguiente canción"
+                      class="w-8 h-8 rounded-full text-[#0b0b0c] hover:bg-black/10 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER SIGNATURE: XATFRAME DESIGN © EAM96
+       ======================================================================== -->
+  <footer class="relative z-10 w-full max-w-[960px] mx-auto px-6 pb-4 pt-1 flex items-center justify-center">
+    <div class="text-[7px] sm:text-[7.5px] font-light tracking-[0.28em] text-white/25 hover:text-white/45 transition-colors duration-300 uppercase select-none text-center">
+      XATFRAME DESIGN © EAM96
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       DAILY NOTES MODAL (iOS GLASS — OPENS WHEN CLICKING A CALENDAR DAY)
+       ======================================================================== -->
+  <div id="notesModal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="notesModalTitle"
+       class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="ios-glass-card w-full max-w-[340px] rounded-[28px] p-5 text-white space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="notesModalTitle" class="text-[15px] font-semibold tracking-tight">Notas del día</h2>
+          <p id="notesModalDateLabel" class="text-[11px] text-white/65 capitalize"></p>
+        </div>
+        <button id="closeNotesModalBtn" type="button" aria-label="Cerrar notas"
+                class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="noteForm" class="flex gap-2">
+        <input id="noteInput"
+               type="text"
+               maxlength="90"
+               placeholder="Escribe un recordatorio..."
+               class="flex-1 bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-[12px] text-white placeholder-white/40 focus:outline-none focus:border-white/50" />
+        <button type="submit"
+                class="px-3.5 py-2 rounded-xl bg-white text-black font-semibold text-[12px] hover:bg-neutral-200 transition-colors cursor-pointer">
+          Guardar
+        </button>
+      </form>
+
+      <ul id="notesList" class="space-y-2 max-h-[160px] overflow-y-auto pr-1 text-[12px]"></ul>
+    </div>
+  </div>
+
+  <!-- Non-blocking iOS Glass Toast Notification -->
+  <div id="toastBanner"
+       aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full ios-glass-card text-white text-[12px] font-medium opacity-0 pointer-events-none translate-y-2 transition-all duration-300">
+  </div>
+
+  <!-- Hidden HTML5 Audio Element for track1.mp3 & Dropped MP3 Files -->
+  <audio id="localAudioPlayer" preload="metadata" crossorigin="anonymous"></audio>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    window.addEventListener('load', () => {
+      /* ----------------------------------------------------------------------
+         1. NON-BLOCKING TOAST NOTIFICATION HELPER
+         ---------------------------------------------------------------------- */
+      const toastBanner = document.getElementById('toastBanner');
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastBanner) return;
+        toastBanner.textContent = message;
+        toastBanner.classList.remove('opacity-0', 'translate-y-2');
+        toastBanner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          toastBanner.classList.add('opacity-0', 'translate-y-2');
+        }, 2600);
+      }
+
+      /* ----------------------------------------------------------------------
+         2. LIVE CLOCK, COLLAPSIBLE CALENDAR & DAILY NOTES MODAL
+         ---------------------------------------------------------------------- */
+      const liveClockTime = document.getElementById('liveClockTime');
+      const liveClockSeconds = document.getElementById('liveClockSeconds');
+      const liveClockAmPm = document.getElementById('liveClockAmPm');
+      const liveClockDate = document.getElementById('liveClockDate');
+
+      function updateLiveClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const hh = String(hours).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+
+        if (liveClockTime) liveClockTime.textContent = `${hh}:${mm}`;
+        if (liveClockSeconds) liveClockSeconds.textContent = ss;
+        if (liveClockAmPm) liveClockAmPm.textContent = ampm;
+        if (liveClockDate) {
+          const formattedDate = now.toLocaleDateString('es-ES', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+          liveClockDate.textContent = formattedDate;
+        }
+      }
+
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      // Collapsible Calendar Toggle
+      const toggleCalendarBtn = document.getElementById('toggleCalendarBtn');
+      const calendarCollapseWrap = document.getElementById('calendarCollapseWrap');
+      const calendarChevron = document.getElementById('calendarChevron');
+
+      if (toggleCalendarBtn && calendarCollapseWrap) {
+        toggleCalendarBtn.addEventListener('click', () => {
+          const isNowCollapsed = calendarCollapseWrap.classList.toggle('is-collapsed');
+          toggleCalendarBtn.setAttribute('aria-expanded', String(!isNowCollapsed));
+          if (calendarChevron) {
+            calendarChevron.classList.toggle('rotate-180', isNowCollapsed);
+          }
+        });
+      }
+
+      // Interactive Monthly Calendar & Daily Notes Persistence
+      const calendarMonthLabel = document.getElementById('calendarMonthLabel');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const todayMonthBtn = document.getElementById('todayMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+
+      const notesModal = document.getElementById('notesModal');
+      const notesModalDateLabel = document.getElementById('notesModalDateLabel');
+      const closeNotesModalBtn = document.getElementById('closeNotesModalBtn');
+      const noteForm = document.getElementById('noteForm');
+      const noteInput = document.getElementById('noteInput');
+      const notesList = document.getElementById('notesList');
+
+      const NOTES_STORAGE_KEY = 'jawy_calendar_notes_v1';
+      let calViewDate = new Date();
+      let selectedNoteDateKey = null;
+
+      function getStoredNotes() {
+        try {
+          const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function setStoredNotes(notesObj) {
+        try {
+          localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesObj));
+        } catch (err) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function formatDateKey(year, month, day) {
+        return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+
+      function renderNotesForSelectedDay() {
+        if (!notesList || !selectedNoteDateKey) return;
+        const allNotes = getStoredNotes();
+        const dayNotes = allNotes[selectedNoteDateKey] || [];
+        notesList.innerHTML = '';
+
+        if (dayNotes.length === 0) {
+          const emptyEl = document.createElement('li');
+          emptyEl.className = 'text-white/45 text-center py-3 text-[11px]';
+          emptyEl.textContent = 'Sin notas para este día.';
+          notesList.appendChild(emptyEl);
+          return;
+        }
+
+        dayNotes.forEach((text, index) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2';
+
+          const span = document.createElement('span');
+          span.className = 'text-white/90 break-words flex-1';
+          span.textContent = text;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Eliminar nota');
+          delBtn.className = 'text-white/55 hover:text-white text-[11px] font-semibold px-1.5 cursor-pointer';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            const current = getStoredNotes();
+            if (current[selectedNoteDateKey]) {
+              current[selectedNoteDateKey].splice(index, 1);
+              if (current[selectedNoteDateKey].length === 0) {
+                delete current[selectedNoteDateKey];
+              }
+              setStoredNotes(current);
+              renderNotesForSelectedDay();
+              renderCalendar();
+            }
+          });
+
+          li.appendChild(span);
+          li.appendChild(delBtn);
+          notesList.appendChild(li);
+        });
+      }
+
+      function openNotesModal(year, month, day) {
+        if (!notesModal) return;
+        selectedNoteDateKey = formatDateKey(year, month, day);
+        const dateObj = new Date(year, month, day);
+        if (notesModalDateLabel) {
+          notesModalDateLabel.textContent = dateObj.toLocaleDateString('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+        renderNotesForSelectedDay();
+        notesModal.classList.remove('hidden');
+        notesModal.classList.add('flex');
+        if (noteInput) noteInput.focus();
+      }
+
+      function closeNotesModal() {
+        if (!notesModal) return;
+        notesModal.classList.add('hidden');
+        notesModal.classList.remove('flex');
+      }
+
+      if (closeNotesModalBtn) {
+        closeNotesModalBtn.addEventListener('click', closeNotesModal);
+      }
+
+      if (notesModal) {
+        notesModal.addEventListener('click', (e) => {
+          if (e.target === notesModal) closeNotesModal();
+        });
+      }
+
+      if (noteForm && noteInput) {
+        noteForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = noteInput.value.trim();
+          if (!val || !selectedNoteDateKey) return;
+          const allNotes = getStoredNotes();
+          if (!allNotes[selectedNoteDateKey]) allNotes[selectedNoteDateKey] = [];
+          allNotes[selectedNoteDateKey].push(val);
+          setStoredNotes(allNotes);
+          noteInput.value = '';
+          renderNotesForSelectedDay();
+          renderCalendar();
+          showToast('Nota guardada');
+        });
+      }
+
+      function renderCalendar() {
+        if (!calendarGrid || !calendarMonthLabel) return;
+        const year = calViewDate.getFullYear();
+        const month = calViewDate.getMonth();
+        const today = new Date();
+        const notesMap = getStoredNotes();
+
+        calendarMonthLabel.textContent = calViewDate.toLocaleDateString('es-ES', {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        calendarGrid.innerHTML = '';
+
+        // Monday-first offset (0 = Monday ... 6 = Sunday)
+        const firstDayRaw = new Date(year, month, 1).getDay();
+        const startOffset = (firstDayRaw + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < startOffset; i++) {
+          const blank = document.createElement('span');
+          blank.className = 'h-6';
+          calendarGrid.appendChild(blank);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isToday =
+            year === today.getFullYear() &&
+            month === today.getMonth() &&
+            day === today.getDate();
+          const key = formatDateKey(year, month, day);
+          const hasNotes = Array.isArray(notesMap[key]) && notesMap[key].length > 0;
+
+          btn.className =
+            'relative h-6 w-6 mx-auto rounded-lg text-[10px] font-medium flex items-center justify-center transition-colors cursor-pointer ' +
+            (isToday
+              ? 'bg-[#0b0b0c] text-white font-bold shadow-sm'
+              : 'text-neutral-800 hover:bg-black/10');
+          btn.textContent = String(day);
+          btn.title = hasNotes ? 'Ver o agregar notas' : 'Agregar nota';
+
+          if (hasNotes) {
+            const dot = document.createElement('span');
+            dot.className =
+              'absolute bottom-[2px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ' +
+              (isToday ? 'bg-white' : 'bg-black');
+            btn.appendChild(dot);
+          }
+
+          btn.addEventListener('click', () => openNotesModal(year, month, day));
+          calendarGrid.appendChild(btn);
+        }
+      }
+
+      if (prevMonthBtn) {
+        prevMonthBtn.addEventListener('click', () => {
+          calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() - 1, 1);
+          renderCalendar();
+        });
+      }
+
+      if (nextMonthBtn) {
+        nextMonthBtn.addEventListener('click', () => {
+          calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
+          renderCalendar();
+        });
+      }
+
+      if (todayMonthBtn) {
+        todayMonthBtn.addEventListener('click', () => {
+          calViewDate = new Date();
+          renderCalendar();
+        });
+      }
+
+      renderCalendar();
+
+      /* ----------------------------------------------------------------------
+         3. ILLUXAT LIVE ONLINE STATUS API (JAWY & GOMI)
+         ---------------------------------------------------------------------- */
+      const jawyStatusDot = document.getElementById('jawyStatusDot');
+      const gomiStatusDot = document.getElementById('gomiStatusDot');
+      const gomiStatusText = document.getElementById('gomiStatusText');
+
+      function extractStatusPayload(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        if (obj.data && typeof obj.data === 'object' && typeof obj.data.status === 'string') {
+          return { status: obj.data.status, id: obj.data.id };
+        }
+        if (typeof obj.status === 'string') {
+          return { status: obj.status, id: obj.id };
+        }
+        if (typeof obj.online === 'boolean') {
+          return { status: obj.online ? 'Online' : 'Available', id: obj.id };
+        }
+        return null;
+      }
+
+      async function fetchIlluxatStatus(username) {
+        const directUrl = `https://illuxat.com/api/online/${encodeURIComponent(username)}`;
+        const candidates = [
+          directUrl,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`,
+          `https://corsproxy.io/?${encodeURIComponent(directUrl)}`
+        ];
+
+        for (const url of candidates) {
+          try {
+            const response = await fetch(url, { method: 'GET' });
+            if (!response.ok) continue;
+            const text = await response.text();
+            if (!text) continue;
+
+            try {
+              const parsed = JSON.parse(text);
+              const extracted = extractStatusPayload(parsed);
+              if (extracted) return extracted;
+            } catch (jsonErr) {
+              const lower = text.toLowerCase();
+              if (lower.includes('online')) return { status: 'Online', id: null };
+              if (lower.includes('available') || lower.includes('offline')) {
+                return { status: 'Available', id: null };
+              }
+            }
+          } catch (err) {
+            // Try next fallback URL
+          }
+        }
+        return { status: 'Available', id: null };
+      }
+
+      function applyStatusIndicator(dotEl, textEl, username, payload) {
+        const rawStatus = payload && payload.status ? String(payload.status) : 'Available';
+        const isOnline = rawStatus.trim().toLowerCase() === 'online';
+        const idSuffix = payload && payload.id ? ` (ID: ${payload.id})` : '';
+
+        if (dotEl) {
+          dotEl.classList.remove('status-online', 'status-available', 'bg-white', 'bg-white/50');
+          dotEl.classList.add(isOnline ? 'status-online' : 'status-available');
+          dotEl.title = `${username}${idSuffix}: ${isOnline ? 'En línea' : rawStatus}`;
+        }
+
+        if (textEl) {
+          textEl.textContent = isOnline ? 'En línea' : 'Offline';
+        }
+      }
+
+      async function refreshAllUserStatuses() {
+        const [jawyData, gomiData] = await Promise.all([
+          fetchIlluxatStatus('Jawy'),
+          fetchIlluxatStatus('Gomi')
+        ]);
+        applyStatusIndicator(jawyStatusDot, null, 'Jawy', jawyData);
+        applyStatusIndicator(gomiStatusDot, gomiStatusText, 'Gomi', gomiData);
+      }
+
+      refreshAllUserStatuses();
+      setInterval(refreshAllUserStatuses, 30000);
+
+      /* ----------------------------------------------------------------------
+         4. INTERACTIVE HEART BURST ANIMATION ON GOMI CARD
+         ---------------------------------------------------------------------- */
+      const gomiHeartBtn = document.getElementById('gomiHeartBtn');
+      const HEART_SVG_URL =
+        'https://raw.githubusercontent.com/eamxat/Images/0aa045efa88d0b6c9426e050f377e0864421b928/heart.svg';
+
+      function spawnHeartBurst(originEl) {
+        if (!originEl) return;
+        const rect = originEl.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+        const count = 10;
+
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'heart-burst-particle';
+
+          const size = 14 + Math.random() * 12;
+          const dx = (Math.random() - 0.5) * 150;
+          const dy = -(65 + Math.random() * 105);
+          const rot = `${Math.round((Math.random() - 0.5) * 56)}deg`;
+          const dur = Math.round(900 + Math.random() * 480);
+
+          particle.style.left = `${originX - size / 2}px`;
+          particle.style.top = `${originY - size / 2}px`;
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+          particle.style.setProperty('--hx', `${dx.toFixed(1)}px`);
+          particle.style.setProperty('--hy', `${dy.toFixed(1)}px`);
+          particle.style.setProperty('--hrot', rot);
+          particle.style.setProperty('--hdur', `${dur}ms`);
+
+          const img = document.createElement('img');
+          img.src = HEART_SVG_URL;
+          img.alt = '';
+          img.className = 'w-full h-full object-contain select-none pointer-events-none';
+          img.onerror = () => {
+            particle.innerHTML =
+              '<svg viewBox="0 0 24 24" fill="#ffffff" class="w-full h-full"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+          };
+          particle.appendChild(img);
+          document.body.appendChild(particle);
+
+          setTimeout(() => {
+            if (particle.parentNode) particle.parentNode.removeChild(particle);
+          }, dur + 80);
+        }
+      }
+
+      if (gomiHeartBtn) {
+        gomiHeartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          spawnHeartBurst(gomiHeartBtn);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. MP3 MUSIC PLAYER (track1.mp3 + DRAG-DROP MP3 + LIVE 11-BAR EQUALIZER)
+         ---------------------------------------------------------------------- */
+      const efficiencyCard = document.getElementById('efficiencyCard');
+      const mp3FileInput = document.getElementById('mp3FileInput');
+      const audioEl = document.getElementById('localAudioPlayer');
+      const eqBars = Array.from(document.querySelectorAll('#equalizerTrigger .eq-bar'));
+      const equalizerTrigger = document.getElementById('equalizerTrigger');
+      const trackTitleLabel = document.getElementById('trackTitleLabel');
+      const progressSlider = document.getElementById('progressSlider');
+      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const durationTimeLabel = document.getElementById('durationTimeLabel');
+      const prevTrackBtn = document.getElementById('prevTrackBtn');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const nextTrackBtn = document.getElementById('nextTrackBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+
+      const RESTING_BAR_HEIGHTS = [10, 16, 24, 34, 46, 54, 44, 32, 22, 14, 10];
+      const playlist = [
+        {
+          title: 'Numb - Linkin Park',
+          src: './track1.mp3',
+          duration: 187
+        }
+      ];
+
+      let currentTrackIndex = 0;
+      let isPlaying = false;
+      let usingFallbackSynth = false;
+      let synthElapsed = 0;
+      let lastSynthTick = performance.now();
+      let synthIntervalId = null;
+
+      let audioCtx = null;
+      let analyserNode = null;
+      let freqDataArray = null;
+      let mediaSourceConnected = false;
+
+      function formatSeconds(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const total = Math.floor(sec);
+        const mins = Math.floor(total / 60);
+        const rem = total % 60;
+        return `${mins}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function syncPlayPauseIcons() {
+        if (playIcon) playIcon.classList.toggle('hidden', isPlaying);
+        if (pauseIcon) pauseIcon.classList.toggle('hidden', !isPlaying);
+      }
+
+      function ensureAudioGraph() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return false;
+            audioCtx = new Ctx();
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 128;
+            analyserNode.smoothingTimeConstant = 0.78;
+            freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+            analyserNode.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          if (audioEl && !mediaSourceConnected && analyserNode) {
+            try {
+              const source = audioCtx.createMediaElementSource(audioEl);
+              source.connect(analyserNode);
+              mediaSourceConnected = true;
+            } catch (err) {
+              // Ignore if already attached or restricted by environment
+            }
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function stopFallbackSynth() {
+        usingFallbackSynth = false;
+        if (synthIntervalId) {
+          clearInterval(synthIntervalId);
+          synthIntervalId = null;
+        }
+      }
+
+      function triggerFallbackNote(stepIndex) {
+        if (!audioCtx || !analyserNode || !isPlaying || !usingFallbackSynth) return;
+        try {
+          // Soft ambient minor progression fallback when ./track1.mp3 is unavailable in preview
+          const melodyHz = [220.0, 261.63, 329.63, 293.66, 196.0, 246.94, 293.66, 261.63];
+          const bassHz = [110.0, 87.31, 130.81, 98.0];
+          const now = audioCtx.currentTime;
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(melodyHz[stepIndex % melodyHz.length], now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+
+          osc.connect(gain);
+          gain.connect(analyserNode);
+          osc.start(now);
+          osc.stop(now + 0.55);
+
+          if (stepIndex % 2 === 0) {
+            const sub = audioCtx.createOscillator();
+            const subGain = audioCtx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(bassHz[Math.floor(stepIndex / 2) % bassHz.length], now);
+
+            subGain.gain.setValueAtTime(0.0001, now);
+            subGain.gain.exponentialRampToValueAtTime(0.06, now + 0.06);
+            subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+            sub.connect(subGain);
+            subGain.connect(analyserNode);
+            sub.start(now);
+            sub.stop(now + 1.0);
+          }
+        } catch (err) {
+          // Ignore Web Audio scheduling errors
+        }
+      }
+
+      function startFallbackSynth() {
+        stopFallbackSynth();
+        usingFallbackSynth = true;
+        isPlaying = true;
+        lastSynthTick = performance.now();
+        syncPlayPauseIcons();
+
+        if (ensureAudioGraph()) {
+          let step = 0;
+          triggerFallbackNote(step++);
+          synthIntervalId = setInterval(() => {
+            if (!isPlaying || !usingFallbackSynth) return;
+            triggerFallbackNote(step++);
+          }, 545);
+        }
+      }
+
+      function loadTrackMetadata(index) {
+        const track = playlist[index] || playlist[0];
+        if (!track) return;
+        if (trackTitleLabel) trackTitleLabel.textContent = track.title;
+        if (durationTimeLabel) durationTimeLabel.textContent = formatSeconds(track.duration || 187);
+        if (currentTimeLabel) currentTimeLabel.textContent = '0:00';
+        if (progressSlider) progressSlider.value = '0';
+        synthElapsed = 0;
+
+        if (audioEl && track.src) {
+          audioEl.src = track.src;
+          audioEl.load();
+        }
+      }
+
+      async function playCurrentTrack() {
+        const track = playlist[currentTrackIndex] || playlist[0];
+        if (!track) return;
+
+        ensureAudioGraph();
+        if (trackTitleLabel) trackTitleLabel.textContent = track.title;
+
+        // If already paused in fallback mode, resume smoothly
+        if (usingFallbackSynth) {
+          isPlaying = true;
+          lastSynthTick = performance.now();
+          startFallbackSynth();
+          return;
+        }
+
+        if (audioEl) {
+          try {
+            if (!audioEl.getAttribute('src')) {
+              audioEl.src = track.src;
+            }
+            await audioEl.play();
+            stopFallbackSynth();
+            isPlaying = true;
+            syncPlayPauseIcons();
+            return;
+          } catch (err) {
+            // Fallback cleanly in preview sandbox where ./track1.mp3 is not present
+            startFallbackSynth();
+            return;
+          }
+        }
+
+        startFallbackSynth();
+      }
+
+      function pauseCurrentTrack() {
+        isPlaying = false;
+        syncPlayPauseIcons();
+        if (audioEl && !audioEl.paused) {
+          try {
+            audioEl.pause();
+          } catch (err) {
+            // Ignore pause errors
+          }
+        }
+        if (synthIntervalId) {
+          clearInterval(synthIntervalId);
+          synthIntervalId = null;
+        }
+      }
+
+      function togglePlayPause() {
+        if (isPlaying) {
+          pauseCurrentTrack();
+        } else {
+          playCurrentTrack();
+        }
+      }
+
+      function switchTrack(delta) {
+        stopFallbackSynth();
+        currentTrackIndex = (currentTrackIndex + delta + playlist.length) % playlist.length;
+        loadTrackMetadata(currentTrackIndex);
+        playCurrentTrack();
+      }
+
+      if (audioEl) {
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+            if (playlist[currentTrackIndex]) {
+              playlist[currentTrackIndex].duration = audioEl.duration;
+            }
+            if (durationTimeLabel) {
+              durationTimeLabel.textContent = formatSeconds(audioEl.duration);
+            }
+          }
+        });
+
+        audioEl.addEventListener('timeupdate', () => {
+          if (usingFallbackSynth) return;
+          const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0
+            ? audioEl.duration
+            : (playlist[currentTrackIndex]?.duration || 187);
+          const cur = audioEl.currentTime || 0;
+          if (currentTimeLabel) currentTimeLabel.textContent = formatSeconds(cur);
+          if (progressSlider) progressSlider.value = String(Math.min(100, (cur / dur) * 100));
+        });
+
+        audioEl.addEventListener('ended', () => {
+          if (playlist.length > 1) {
+            switchTrack(1);
+          } else {
+            audioEl.currentTime = 0;
+            playCurrentTrack();
+          }
+        });
+      }
+
+      if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlayPause);
+      if (equalizerTrigger) {
+        equalizerTrigger.addEventListener('click', togglePlayPause);
+        equalizerTrigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            togglePlayPause();
+          }
+        });
+      }
+      if (prevTrackBtn) prevTrackBtn.addEventListener('click', () => switchTrack(-1));
+      if (nextTrackBtn) nextTrackBtn.addEventListener('click', () => switchTrack(1));
+
+      if (progressSlider) {
+        progressSlider.addEventListener('input', () => {
+          const pct = Number(progressSlider.value) / 100;
+          const track = playlist[currentTrackIndex] || playlist[0];
+          const dur = (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+            ? audioEl.duration
+            : (track?.duration || 187);
+          const targetSec = pct * dur;
+
+          if (usingFallbackSynth) {
+            synthElapsed = targetSec;
+          } else if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+            audioEl.currentTime = targetSec;
+          }
+          if (currentTimeLabel) currentTimeLabel.textContent = formatSeconds(targetSec);
+        });
+      }
+
+      // Drag & Drop MP3 Files Directly Onto the Player Card
+      function handleAddedMp3Files(fileList) {
+        const audioFiles = Array.from(fileList || []).filter((f) =>
+          f.type.startsWith('audio/') || /\.mp3$/i.test(f.name)
+        );
+        if (audioFiles.length === 0) return;
+
+        const firstNewIndex = playlist.length;
+        audioFiles.forEach((file) => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, '');
+          playlist.push({
+            title: cleanName,
+            src: URL.createObjectURL(file),
+            duration: 180
+          });
+        });
+
+        stopFallbackSynth();
+        currentTrackIndex = firstNewIndex;
+        loadTrackMetadata(currentTrackIndex);
+        playCurrentTrack();
+        showToast(`Cargado: ${playlist[currentTrackIndex].title}`);
+      }
+
+      if (mp3FileInput) {
+        mp3FileInput.addEventListener('change', (e) => {
+          handleAddedMp3Files(e.target.files);
+          mp3FileInput.value = '';
+        });
+      }
+
+      if (efficiencyCard) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+          efficiencyCard.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            efficiencyCard.classList.add('player-drop-active');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          efficiencyCard.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            efficiencyCard.classList.remove('player-drop-active');
+          });
+        });
+        efficiencyCard.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            handleAddedMp3Files(e.dataTransfer.files);
+          }
+        });
+      }
+
+      // Live 11-Bar Equalizer Animation Loop (Only the equalizer moves with music)
+      function animateEqualizer(now) {
+        if (isPlaying && usingFallbackSynth) {
+          const dt = Math.min(0.1, (now - lastSynthTick) / 1000);
+          lastSynthTick = now;
+          const dur = playlist[currentTrackIndex]?.duration || 187;
+          synthElapsed = (synthElapsed + dt) % dur;
+          if (currentTimeLabel) currentTimeLabel.textContent = formatSeconds(synthElapsed);
+          if (progressSlider) progressSlider.value = String(Math.min(100, (synthElapsed / dur) * 100));
+        } else {
+          lastSynthTick = now;
+        }
+
+        if (eqBars.length > 0) {
+          let hasLiveFreq = false;
+          if (isPlaying && analyserNode && freqDataArray) {
+            analyserNode.getByteFrequencyData(freqDataArray);
+            let sum = 0;
+            for (let k = 0; k < 24; k++) sum += freqDataArray[k];
+            hasLiveFreq = sum > 20;
+          }
+
+          const t = now * 0.008;
+          eqBars.forEach((bar, idx) => {
+            const centerWeight = 1 - Math.abs(idx - 5) / 6.5;
+            if (!isPlaying) {
+              bar.style.height = `${RESTING_BAR_HEIGHTS[idx] || 14}px`;
+              return;
+            }
+
+            let h = 10;
+            if (hasLiveFreq && freqDataArray) {
+              const bin = Math.min(freqDataArray.length - 1, 1 + idx * 2);
+              const val = freqDataArray[bin] / 255;
+              const organic = 0.15 * Math.abs(Math.sin(t + idx * 0.85));
+              h = Math.max(8, Math.min(58, (8 + (val * 46 + organic * 20) * (0.55 + centerWeight * 0.55))));
+            } else {
+              // Smooth rhythmic visual fallback if audio stream frequency data is muted by CORS
+              const pulse =
+                0.5 +
+                0.35 * Math.sin(t * 1.3 + idx * 0.72) +
+                0.25 * Math.cos(t * 2.1 - idx * 0.5);
+              h = Math.max(8, Math.min(56, 10 + pulse * (22 + centerWeight * 26)));
+            }
+            bar.style.height = `${h.toFixed(1)}px`;
+          });
+        }
+
+        requestAnimationFrame(animateEqualizer);
+      }
+
+      loadTrackMetadata(0);
+      syncPlayPauseIcons();
+      requestAnimationFrame(animateEqualizer);
+
+      /* ----------------------------------------------------------------------
+         6. ANIMATED MONOCHROME SIDE CHEVRON LINES (Sequential Slow Flow to Cards)
+         ---------------------------------------------------------------------- */
+      const sideCanvas = document.getElementById('sideLinesCanvas');
+      const sideCtx = sideCanvas ? sideCanvas.getContext('2d') : null;
+      const sideStageTarget = document.getElementById('stageScaleSizer');
+
+      function resizeSideCanvas() {
+        if (!sideCanvas || !sideCtx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = document.documentElement.clientWidth || window.innerWidth;
+        const h = document.documentElement.clientHeight || window.innerHeight;
+        sideCanvas.width = Math.max(1, Math.floor(w * dpr));
+        sideCanvas.height = Math.max(1, Math.floor(h * dpr));
+        sideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeSideCanvas();
+      window.addEventListener('resize', resizeSideCanvas, { passive: true });
+
+      let cyclePhase = 0;
+      let ambientTime = 0;
+      let smoothEnergy = 0;
+      let prevEnergy = 0;
+      let beatImpulse = 0;
+      let lastLineFrameTime = performance.now();
+
+      function smoothStep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function readMusicRhythmEnergy(now) {
+        if (!isPlaying) return 0;
+
+        if (analyserNode && freqDataArray) {
+          analyserNode.getByteFrequencyData(freqDataArray);
+          let bassSum = 0;
+          const bins = Math.min(16, freqDataArray.length);
+          for (let b = 0; b < bins; b++) {
+            bassSum += freqDataArray[b];
+          }
+          const avg = bassSum / (bins * 255);
+          if (avg > 0.012) {
+            return Math.min(1, avg * 1.65);
+          }
+        }
+
+        // Smooth 110 BPM rhythmic fallback when audio stream frequency data is muted
+        const beatPhase = ((now * 0.001) * (110 / 60)) % 1;
+        const kick = Math.pow(Math.max(0, 1 - beatPhase * 2.4), 2.2);
+        const groove = 0.24 + 0.16 * Math.sin(now * 0.006);
+        return Math.min(1, groove + kick * 0.58);
+      }
+
+      function drawSideChevronLines(now) {
+        if (!sideCanvas || !sideCtx) return;
+        const dt = Math.min(0.05, Math.max(0, (now - lastLineFrameTime) / 1000));
+        lastLineFrameTime = now;
+
+        const w = document.documentElement.clientWidth || window.innerWidth;
+        const h = document.documentElement.clientHeight || window.innerHeight;
+        sideCtx.clearRect(0, 0, w, h);
+
+        // Compute smooth musical energy and beat punch
+        const rawEnergy = readMusicRhythmEnergy(now);
+        const attackRate = rawEnergy > smoothEnergy ? 0.20 : 0.07;
+        smoothEnergy += (rawEnergy - smoothEnergy) * attackRate;
+
+        const deltaEnergy = Math.max(0, rawEnergy - prevEnergy);
+        prevEnergy = rawEnergy;
+        beatImpulse = Math.max(beatImpulse * Math.pow(0.12, dt), Math.min(1, deltaEnergy * 2.8));
+
+        // Slower, fluid, elegant sequential flow speed synced gently with the rhythm
+        const lineCount = w < 640 ? 5 : 7;
+        const lineStagger = 0.145;
+        const cyclePause = 0.14;
+        const totalCycle = 1 + (lineCount - 1) * lineStagger + cyclePause;
+
+        ambientTime += dt;
+        const speed = isPlaying
+          ? (0.105 + smoothEnergy * 0.13 + beatImpulse * 0.055)
+          : 0.075;
+        cyclePhase = (cyclePhase + dt * speed) % totalCycle;
+
+        // Measure exact horizontal edges of the floating cards stage
+        let leftStopX = w * 0.34;
+        let rightStopX = w * 0.66;
+        if (sideStageTarget) {
+          const rect = sideStageTarget.getBoundingClientRect();
+          if (rect.width > 0) {
+            leftStopX = rect.left + rect.width * (32 / 680);
+            rightStopX = rect.left + rect.width * (652 / 680);
+          }
+        }
+
+        const leftSpan = Math.max(w * 0.15, leftStopX + 8);
+        const rightSpan = Math.max(w * 0.15, (w - rightStopX) + 8);
+        const midY = h * 0.5;
+
+        for (let i = 0; i < lineCount; i++) {
+          // Each line emerges sequentially one by one, travels inward, and fades cleanly
+          const localProgress = cyclePhase - i * lineStagger;
+          if (localProgress <= 0 || localProgress >= 1) continue;
+
+          // Gentle fluid motion curve (smooth emergence, graceful glide to the cards)
+          const easedProgress = localProgress * 0.82 + smoothStep(0, 1, localProgress) * 0.18;
+
+          // Silky progressive fade-in at outer edge and gradient fade-out approaching the cards
+          const enterFade = smoothStep(0.0, 0.24, localProgress);
+          const exitFade = Math.pow(1 - smoothStep(0.50, 1.0, localProgress), 1.45);
+          const visibility = enterFade * exitFade;
+          if (visibility <= 0.008) continue;
+
+          // Stronger brightness near outer edge & on musical beats, dissolving toward cards
+          const edgeStrength = 1 - easedProgress;
+          const rhythmBoost = isPlaying ? (smoothEnergy * 0.30 + beatImpulse * 0.20) : 0;
+          const brightness = Math.min(255, Math.round(148 + edgeStrength * 107 + rhythmBoost * 24));
+          const peakAlpha = Math.min(0.88, (0.20 + edgeStrength * 0.46 + rhythmBoost * 0.24) * visibility);
+
+          const coreWidth = 1.7 + edgeStrength * 2.2 + rhythmBoost * 1.1;
+          const chevronPull = 16 + edgeStrength * 15 + rhythmBoost * 11;
+          const tipY = midY + Math.sin(ambientTime * 0.62 - easedProgress * 2.8) * (9 + rhythmBoost * 8);
+
+          // Vertical monochrome gradient spread unfolds smoothly as each line appears
+          const spread = Math.min(0.47, 0.14 + visibility * 0.28 + rhythmBoost * 0.08);
+          const topFade = Math.max(0.02, 0.5 - spread);
+          const botFade = Math.min(0.98, 0.5 + spread);
+          const midTop = Math.max(topFade + 0.04, 0.5 - spread * 0.48);
+          const midBot = Math.min(botFade - 0.04, 0.5 + spread * 0.48);
+
+          // Draw Left Side & Mirrored Right Side Chevron Lines flowing inward to the cards
+          [-1, 1].forEach((dir) => {
+            const travelSpan = dir === -1 ? leftSpan : rightSpan;
+            const travelX = -14 + easedProgress * (travelSpan + 14);
+            const baseX = dir === -1 ? travelX : (w - travelX);
+            const curveX = baseX + dir * (22 + edgeStrength * 16 + rhythmBoost * 7);
+            const tipX = baseX - dir * chevronPull;
+
+            // 1) Soft outer monochrome gradient halo
+            const glowGrad = sideCtx.createLinearGradient(0, 0, 0, h);
+            glowGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+            glowGrad.addColorStop(topFade, 'rgba(20, 20, 24, 0)');
+            glowGrad.addColorStop(midTop, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.22).toFixed(3)})`);
+            glowGrad.addColorStop(0.5, `rgba(255, 255, 255, ${(peakAlpha * 0.32).toFixed(3)})`);
+            glowGrad.addColorStop(midBot, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.20).toFixed(3)})`);
+            glowGrad.addColorStop(botFade, 'rgba(20, 20, 24, 0)');
+            glowGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+
+            sideCtx.beginPath();
+            sideCtx.moveTo(baseX, -14);
+            sideCtx.quadraticCurveTo(curveX, tipY * 0.5, tipX, tipY);
+            sideCtx.quadraticCurveTo(curveX, tipY + (h - tipY) * 0.5, baseX, h + 14);
+            sideCtx.strokeStyle = glowGrad;
+            sideCtx.lineWidth = coreWidth + 6 + rhythmBoost * 2.5;
+            sideCtx.lineCap = 'round';
+            sideCtx.stroke();
+
+            // 2) Crisp white-to-gray-to-black gradient chevron core
+            const coreGrad = sideCtx.createLinearGradient(0, 0, 0, h);
+            coreGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+            coreGrad.addColorStop(topFade, 'rgba(0, 0, 0, 0)');
+            coreGrad.addColorStop(midTop, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.68).toFixed(3)})`);
+            coreGrad.addColorStop(0.5, `rgba(255, 255, 255, ${Math.min(0.92, peakAlpha * 1.15).toFixed(3)})`);
+            coreGrad.addColorStop(midBot, `rgba(${brightness}, ${brightness}, ${brightness}, ${(peakAlpha * 0.64).toFixed(3)})`);
+            coreGrad.addColorStop(botFade, 'rgba(0, 0, 0, 0)');
+            coreGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+
+            sideCtx.beginPath();
+            sideCtx.moveTo(baseX, -14);
+            sideCtx.quadraticCurveTo(curveX, tipY * 0.5, tipX, tipY);
+            sideCtx.quadraticCurveTo(curveX, tipY + (h - tipY) * 0.5, baseX, h + 14);
+            sideCtx.strokeStyle = coreGrad;
+            sideCtx.lineWidth = coreWidth;
+            sideCtx.lineCap = 'round';
+            sideCtx.stroke();
+          });
+        }
+
+        requestAnimationFrame(drawSideChevronLines);
+      }
+
+      requestAnimationFrame(drawSideChevronLines);
+
+      /* ----------------------------------------------------------------------
+         7. UNIFORM RESPONSIVE STAGE SCALER (Identical Layout on Every Device)
+         ---------------------------------------------------------------------- */
+      const stageScaleOuter = document.getElementById('stageScaleOuter');
+      const stageScaleSizer = document.getElementById('stageScaleSizer');
+      const heroStage = document.getElementById('heroStage');
+      let currentStageScale = 1;
+
+      function updateResponsiveStageScale() {
+        if (!stageScaleOuter || !stageScaleSizer || !heroStage) return;
+        const BASE_W = 680;
+        const BASE_H = 585;
+        const availW = Math.max(260, stageScaleOuter.clientWidth || (window.innerWidth - 24));
+        const availH = Math.max(320, window.innerHeight - 92);
+        const scale = Math.min(1, availW / BASE_W, availH / BASE_H);
+        currentStageScale = scale;
+
+        heroStage.style.transform = `scale(${scale})`;
+        stageScaleSizer.style.width = `${Math.round(BASE_W * scale)}px`;
+        stageScaleSizer.style.height = `${Math.round(BASE_H * scale)}px`;
+      }
+
+      updateResponsiveStageScale();
+      window.addEventListener('resize', updateResponsiveStageScale, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(updateResponsiveStageScale, 120);
+      });
+
+      /* ----------------------------------------------------------------------
+         7.5. FREE DRAG & DROP FOR ALL FLOATING CARDS (Unrestricted & Smooth)
+         ---------------------------------------------------------------------- */
+      const draggableCards = Array.from(document.querySelectorAll('[data-draggable-card]'));
+      let topCardZIndex = 35;
+
+      function normalizeCardStackOrder(activeCard) {
+        if (topCardZIndex < 58) {
+          topCardZIndex += 1;
+          activeCard.style.zIndex = String(topCardZIndex);
+          return;
+        }
+        // Re-compact z-indexes safely below modals (z-70) and intro overlay (z-80)
+        const ordered = draggableCards
+          .slice()
+          .sort((a, b) => (parseInt(getComputedStyle(a).zIndex, 10) || 10) - (parseInt(getComputedStyle(b).zIndex, 10) || 10));
+        ordered.forEach((el, idx) => {
+          el.style.zIndex = String(31 + idx);
+        });
+        topCardZIndex = 31 + ordered.length;
+        activeCard.style.zIndex = String(topCardZIndex);
+      }
+
+      draggableCards.forEach((card) => {
+        let activePointerId = null;
+        let startClientX = 0;
+        let startClientY = 0;
+        let startLeft = 0;
+        let startTop = 0;
+        let hasDragged = false;
+        let suppressNextClick = false;
+        const DRAG_THRESHOLD = 5;
+
+        card.addEventListener('pointerdown', (e) => {
+          // Only primary button for mouse; ignore range sliders / text inputs
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target && e.target.closest('input, textarea, select, option')) return;
+
+          activePointerId = e.pointerId;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          hasDragged = false;
+
+          // Read exact current left/top inside heroStage (unscaled coordinates)
+          startLeft = card.offsetLeft;
+          startTop = card.offsetTop;
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+
+          const rawDx = e.clientX - startClientX;
+          const rawDy = e.clientY - startClientY;
+
+          if (!hasDragged) {
+            if (Math.hypot(rawDx, rawDy) < DRAG_THRESHOLD) return;
+            hasDragged = true;
+            card.classList.add('is-dragging');
+            normalizeCardStackOrder(card);
+            try {
+              card.setPointerCapture(activePointerId);
+            } catch (err) {
+              // Ignore pointer capture errors on synthetic events
+            }
+          }
+
+          e.preventDefault();
+          const scale = currentStageScale || 1;
+          const nextLeft = startLeft + rawDx / scale;
+          const nextTop = startTop + rawDy / scale;
+
+          card.style.left = `${nextLeft}px`;
+          card.style.top = `${nextTop}px`;
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+        });
+
+        const endDrag = (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+
+          if (hasDragged) {
+            suppressNextClick = true;
+            card.classList.remove('is-dragging');
+            try {
+              if (card.hasPointerCapture(activePointerId)) {
+                card.releasePointerCapture(activePointerId);
+              }
+            } catch (err) {
+              // Ignore release errors
+            }
+            setTimeout(() => {
+              suppressNextClick = false;
+            }, 0);
+          }
+
+          activePointerId = null;
+          hasDragged = false;
+        };
+
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+
+        // Prevent accidental button clicks right after finishing a drag gesture
+        card.addEventListener('click', (e) => {
+          if (suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      });
+
+      /* ----------------------------------------------------------------------
+         8. INTRO OVERLAY REVEAL + AUTOPLAY MUSIC
+         ---------------------------------------------------------------------- */
+      const introOverlay = document.getElementById('introOverlay');
+      const enterSiteBtn = document.getElementById('enterSiteBtn');
+      let hasEnteredSite = false;
+
+      function enterMainExperience() {
+        if (hasEnteredSite) return;
+        hasEnteredSite = true;
+
+        if (introOverlay) {
+          introOverlay.classList.add('intro-revealed');
+          setTimeout(() => {
+            introOverlay.style.display = 'none';
+          }, 740);
+        }
+
+        // Automatically play track1.mp3 (or fallback synth in preview) on user gesture
+        playCurrentTrack();
+      }
+
+      if (enterSiteBtn) {
+        enterSiteBtn.addEventListener('click', enterMainExperience);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (!hasEnteredSite && e.key === 'Enter') {
+          enterMainExperience();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         9. CLIENT-SIDE INTERACTION & SOURCE PROTECTION LAYER
+         ---------------------------------------------------------------------- */
+      const isEditableField = (target) => {
+        if (!target || !(target instanceof Element)) return false;
+        return Boolean(target.closest('input[type="text"], textarea'));
+      };
+
+      // Mark all visual assets as non-draggable to prevent direct image extraction
+      const lockVisualAssets = () => {
+        document.querySelectorAll('img, svg').forEach((el) => {
+          el.setAttribute('draggable', 'false');
+        });
+      };
+      lockVisualAssets();
+
+      // 1. Disable right-click context menu globally
+      document.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      }, { capture: true });
+
+      // 2. Prevent native dragging of images, SVGs, and page elements
+      //    (does not interfere with pointer-based card Drag & Drop or external MP3 drops)
+      document.addEventListener('dragstart', (e) => {
+        e.preventDefault();
+      }, { capture: true });
+
+      // 3. Block text/element selection across cards, components, and sections
+      document.addEventListener('selectstart', (e) => {
+        if (!isEditableField(e.target)) {
+          e.preventDefault();
+        }
+      }, { capture: true });
+
+      // 4. Block copy and cut actions globally
+      ['copy', 'cut'].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          if (e.clipboardData) {
+            try {
+              e.clipboardData.setData('text/plain', '');
+            } catch (err) {
+              // Ignore restricted clipboard writes
+            }
+          }
+        }, { capture: true });
+      });
+
+      // 5. Block F12, DevTools shortcuts, View Source, Save, Print, and Copy/Cut/Select shortcuts
+      document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const code = e.keyCode || e.which || 0;
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        // F12
+        if (key === 'f12' || code === 123) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+
+        // DevTools: Ctrl+Shift+I/J/C/K/M (Win/Linux) & Cmd+Option+I/J/C/U/K (macOS)
+        if (
+          (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c', 'k', 'm'].includes(key)) ||
+          (e.metaKey && e.altKey && ['i', 'j', 'c', 'u', 'k'].includes(key))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+
+        // View Source (Ctrl/Cmd+U), Save Page (Ctrl/Cmd+S), Print (Ctrl/Cmd+P)
+        if (ctrlOrMeta && ['u', 's', 'p'].includes(key)) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+
+        // Copy (Ctrl/Cmd+C), Cut (Ctrl/Cmd+X), Select All (Ctrl/Cmd+A)
+        if (ctrlOrMeta && ['c', 'x', 'a'].includes(key)) {
+          if (key === 'a' && isEditableField(e.target)) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, { capture: true });
+    });
+  </script>
+</body>
+</html>
